@@ -1,0 +1,83 @@
+{
+  "app": {
+    "title": "Interactive siege map"
+  },
+  "theme": {
+    "light": "Light theme",
+    "dark": "Dark theme"
+  },
+  "language": {
+    "switch": "Language: {{lang}}"
+  },
+  "layers": "Layers",
+  "nodes": "Nodes",
+  "nodes_regions": "Nodes Regions",
+  "territories": "Territories",
+  "territories_regions": "Territories Regions",
+  "panorams": "Panorams",
+  "controls": "Controls",
+  "clear_all": "Clear map",
+  "clear_all_confirm": "Clear all markers and drawings from the map?",
+  "import_export": "Import/Export",
+  "import": "Import",
+  "import_placeholder": "Insert code...",
+  "import_alert": "Updated!",
+  "export": "Export",
+  "export_alert": "Copied!",
+  "tool_fortress": "Fortress",
+  "tool_flag": "Flag",
+  "tool_marker": "Marker",
+  "marker_placeholder": "Marker text",
+  "lock": "Lock",
+  "unlock": "Unlock",
+  "delete": "Delete",
+  "clear": "Clear",
+  "map_provider": "map provided by ",
+  "settings": "Settings",
+  "settings_description": "Map layers and controls",
+  "import_error": "Invalid code",
+  "select_color": "Color {{n}}",
+  "select_icon": "Icon: {{name}}",
+  "import_found": "The code has {{markers}} markers and {{drawings}} drawings. What should happen to the map?",
+  "import_append": "Add",
+  "import_replace": "Replace",
+  "cancel": "Cancel",
+  "draw": {
+    "title": "Drawing",
+    "pan": "Move the map",
+    "pen": "Pen",
+    "highlight": "Highlighter",
+    "line": "Line",
+    "arrow": "Arrow",
+    "rect": "Rectangle",
+    "circle": "Circle",
+    "text": "Text",
+    "marker": "Place a marker",
+    "erase": "Eraser",
+    "undo": "Undo",
+    "redo": "Redo",
+    "size": "Size {{n}}",
+    "text_placeholder": "Text…",
+    "text_size": "Text size {{n}}"
+  },
+  "hotkeys": {
+    "title": "Keyboard shortcuts",
+    "reopen": "Press <kbd>?</kbd> to open this again.",
+    "tools": "Tools",
+    "actions": "Actions",
+    "mouse": "Mouse",
+    "size": "Smaller / larger",
+    "theme": "Toggle theme",
+    "help": "This list",
+    "zoom": "Zoom",
+    "middle_pan": "Move the map while drawing",
+    "edit_marker": "Edit a marker",
+    "keys": {
+      "wheel": "Wheel",
+      "middle": "Middle button",
+      "right": "Right click on it"
+    }
+  },
+  "zoom_in": "Zoom in",
+  "zoom_out": "Zoom out"
+}

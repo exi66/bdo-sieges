@@ -1,0 +1,83 @@
+{
+  "app": {
+    "title": "Интерактивная карта осад"
+  },
+  "theme": {
+    "light": "Светлая тема",
+    "dark": "Тёмная тема"
+  },
+  "language": {
+    "switch": "Язык: {{lang}}"
+  },
+  "layers": "Слои карты",
+  "nodes": "Узлы",
+  "nodes_regions": "Узлы (регионы)",
+  "territories": "Территории",
+  "territories_regions": "Территории (регионы)",
+  "controls": "Управление",
+  "panorams": "Панорамы",
+  "clear_all": "Очистить карту",
+  "clear_all_confirm": "Очистить карту от маркеров и рисунков?",
+  "import_export": "Импорт/Экспорт",
+  "import": "Импорт карты",
+  "import_placeholder": "Вставьте код...",
+  "import_alert": "Карта обновлена!",
+  "export": "Экспорт карты",
+  "export_alert": "Скопировано!",
+  "tool_fortress": "Форт",
+  "tool_flag": "Флаг",
+  "tool_marker": "Маркер",
+  "marker_placeholder": "Текст маркера",
+  "lock": "Закрепить",
+  "unlock": "Открепить",
+  "delete": "Удалить",
+  "clear": "Очистить",
+  "map_provider": "карта предоставлена ",
+  "settings": "Настройки",
+  "settings_description": "Слои карты и управление",
+  "import_error": "Неверный код",
+  "select_color": "Цвет {{n}}",
+  "select_icon": "Иконка: {{name}}",
+  "import_found": "В коде: маркеров — {{markers}}, рисунков — {{drawings}}. Что сделать с картой?",
+  "import_append": "Добавить",
+  "import_replace": "Заменить",
+  "cancel": "Отмена",
+  "draw": {
+    "title": "Рисование",
+    "pan": "Двигать карту",
+    "pen": "Карандаш",
+    "highlight": "Выделитель",
+    "line": "Линия",
+    "arrow": "Стрелка",
+    "rect": "Прямоугольник",
+    "circle": "Круг",
+    "text": "Текст",
+    "marker": "Поставить маркер",
+    "erase": "Ластик",
+    "undo": "Отменить",
+    "redo": "Повторить",
+    "size": "Толщина {{n}}",
+    "text_placeholder": "Текст…",
+    "text_size": "Размер текста {{n}}"
+  },
+  "hotkeys": {
+    "title": "Горячие клавиши",
+    "reopen": "Нажмите <kbd>?</kbd>, чтобы открыть снова.",
+    "tools": "Инструменты",
+    "actions": "Действия",
+    "mouse": "Мышь",
+    "size": "Размер меньше / больше",
+    "theme": "Сменить тему",
+    "help": "Этот список",
+    "zoom": "Масштаб",
+    "middle_pan": "Двигать карту при рисовании",
+    "edit_marker": "Изменить маркер",
+    "keys": {
+      "wheel": "Колесо",
+      "middle": "Средняя кнопка",
+      "right": "ПКМ по маркеру"
+    }
+  },
+  "zoom_in": "Приблизить",
+  "zoom_out": "Отдалить"
+}
