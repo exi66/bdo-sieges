@@ -2,6 +2,7 @@ import { lazy, Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Loader2 } from 'lucide-react';
 import type { PanoramaNode } from '@/types/map';
+import { nodeName } from '@/lib/map/names';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 
 // Просмотрщик нужен только при открытии панорамы.
@@ -19,7 +20,7 @@ function PanoramaDialog({ panorama, onClose }: PanoramaDialogProps) {
     <Dialog open={!!panorama} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="block h-svh max-w-full overflow-hidden p-0 sm:h-[calc(100svh-6rem)] sm:max-w-[calc(100%-6rem)]">
         <DialogTitle className="sr-only">{t('panorams')}</DialogTitle>
-        <DialogDescription className="sr-only">{panorama?.name}</DialogDescription>
+        <DialogDescription className="sr-only">{panorama && nodeName(t, 'panorama', panorama.id)}</DialogDescription>
         {panorama && <PanoramaViewer key={panorama.id} image={panorama.image} />}
       </DialogContent>
     </Dialog>

@@ -6,18 +6,14 @@ import { gameToPixel } from '@/lib/map/coordinates';
 import { PROJECTION_ZOOM, WORLD_RING } from '@/lib/map/constants';
 
 /** Перевод игровых координат в LatLng карты. */
-function useGameToLatLng() {
+export function useGameToLatLng() {
   const map = useMap();
-  return useMemo(
-    () => (point: GamePoint, isNew?: boolean) => map.unproject(gameToPixel(point, isNew), PROJECTION_ZOOM),
-    [map],
-  );
+  return useMemo(() => (point: GamePoint) => map.unproject(gameToPixel(point), PROJECTION_ZOOM), [map]);
 }
 
 interface NodeLike {
   id: number;
   location: GamePoint;
-  new?: boolean;
 }
 
 interface NodeMarkersLayerProps<T extends NodeLike> {
@@ -34,7 +30,7 @@ function NodeMarkersLayer<T extends NodeLike>({ nodes, createIcon, onNodeClick }
     () =>
       nodes.map((node) => ({
         id: node.id,
-        position: toLatLng(node.location, node.new),
+        position: toLatLng(node.location),
         icon: createIcon(node),
       })),
     [nodes, createIcon, toLatLng],
@@ -65,7 +61,7 @@ function RegionHighlightLayer({ nodes, selectedNodeId, dashed = false }: RegionH
     const node = nodes.find((n) => n.id === selectedNodeId);
     if (!node?.polygon?.length) return null;
 
-    const outline: LatLng[] = node.polygon.map((pt) => toLatLng(pt, node.new));
+    const outline: LatLng[] = node.polygon.map((pt) => toLatLng(pt));
     return {
       id: node.id,
       outline,

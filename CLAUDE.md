@@ -86,6 +86,12 @@ https://exi66.github.io/bdo-sieges/. User docs: `README.md`.
 - Layout: `src/components/map/` (map, layers, drawing toolbar, dialogs), `src/data/` (nodes, territories, panoramas in game
   coordinates), `src/lib/map/` (coordinates, icons, marker schema, share codes), `public/360/` (panorama images).
 - Header: the title only, no brand logo (on purpose).
+- Coordinates: game coordinates (`fmt: "kr"`) are the client's world coordinates in cm (x east, y north), no fudge offsets: `gameToPixel`
+  (`src/lib/map/coordinates.ts`) puts world (0, 0) at the tile grid's origin. Tiles are built from the game client in
+  `exi66/bdo-map-tiles` (zoom 1–7; `MAX_ZOOM` is 7, `PROJECTION_ZOOM` 8 is only the zoom the projection is defined at).
+  Data in `src/data/` must be in the same world coordinates (nodes taken from the game as they are).
+  Node polygons come from the game's `.barrier` files: `nodes.py` of `exi66/bdo-map-tiles` writes every barrier to the dev-only
+  `src/data/dev/barriers.json` (gitignored; shown by `barriers-layer.tsx` in `pnpm dev`) and `update NODE_ID=BARRIER` copies chosen ones into `nodes.json`.
 - Settings and markers are in `bdo-sieges:<key>`. `src/lib/legacy-storage.ts` copies the unprefixed keys of the
   former Next.js version once. Share codes: `v3.` (markers and drawings), `v2.` (markers only, still written when there are
   no drawings) and the old base64 form must all stay readable.
@@ -102,5 +108,8 @@ https://exi66.github.io/bdo-sieges/. User docs: `README.md`.
   hit-tests in screen pixels (`hitDrawing`). Colours are the game's 40 marker colours (`.color-N` in `index.css`).
 - Geoman is a dev-only tool (not in the build): a shape drawn with it prints its game coordinates to the console, for
   new regions in `src/data/`.
-- i18n: ru and en. Node and panorama names are game data and are not translated.
+- i18n: ru and en. Names of nodes, siege territories and panoramas are `names.<node|siege|panorama>.<id>` in `src/messages/*.json`
+  (`nodeName()` in `src/lib/map/names.ts`); `src/data` holds no names. Node and panorama names are the game's own, from its
+  `languagedata_<lang>.loc` (LOC type 29, key = node id; ru from the RU client, en from the EU client), so a new node needs a
+  name in both languages — `test/names.test.ts` checks it. Siege territory names are ours.
 - No HTTP of its own, so the starter's `src/lib/api.ts` and ky are not here.

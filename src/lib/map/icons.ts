@@ -1,5 +1,5 @@
 import L from 'leaflet';
-import type { MapNode, MarkerType, PanoramaNode, UserMarker } from '@/types/map';
+import type { MarkerType, UserMarker } from '@/types/map';
 import { DEFAULT_ICON, escapeHtml, isMarkerIcon } from '@/lib/map/markers';
 import castleMarker from '@/assets/icons/castle-marker.svg';
 import nodeMarker from '@/assets/icons/node-marker.svg';
@@ -28,11 +28,11 @@ function createImageIcon(src: string, label: string) {
   });
 }
 
-export const createNodeIcon = (node: MapNode) => createImageIcon(nodeMarker, node.name);
+export const createNodeIcon = (label: string) => createImageIcon(nodeMarker, label);
 
-export const createCastleIcon = (node: MapNode) => createImageIcon(castleMarker, node.name);
+export const createCastleIcon = (label: string) => createImageIcon(castleMarker, label);
 
-export const createCameraIcon = (node: PanoramaNode) => createImageIcon(cameraMarker, node.name);
+export const createCameraIcon = (label: string) => createImageIcon(cameraMarker, label);
 
 /* ---------- Пользовательские маркеры ---------- */
 

@@ -78,5 +78,54 @@
     }
   },
   "zoom_in": "Zoom in",
-  "zoom_out": "Zoom out"
+  "zoom_out": "Zoom out",
+  "names": {
+    "node": {
+      "2": "Western Guard Camp",
+      "3": "Cron Castle",
+      "21": "Bartali Farm",
+      "43": "Forest of Plunder",
+      "47": "Altar of Agris",
+      "66": "Wolf Hills",
+      "321": "Alejandro Farm",
+      "324": "Castle Ruins",
+      "325": "Bloody Monastery",
+      "343": "Glish Swamp",
+      "371": "Biraghi Den",
+      "374": "Orc Camp",
+      "622": "Quint Hill",
+      "625": "Khuruto Cave",
+      "658": "Trina Fort",
+      "701": "Calpheon Castle Site",
+      "719": "Longleaf Tree Sentry Post",
+      "724": "Hexe Sanctuary",
+      "1338": "Pilgrim's Sanctum: Fast",
+      "1339": "Rakshan Observatory",
+      "1342": "Valencia Castle",
+      "1353": "Altas Farmland",
+      "1375": "Ancado Coast",
+      "1379": "Areha Palm Forest",
+      "2014": "Azure Battlefield",
+      "2029": "Crossroads of Defiance",
+      "2032": "Great Red Spot",
+      "2011": "Great White Spot",
+      "2007": "Escar Mountains",
+      "2009": "Neftak Outpost",
+      "1840": "Neruda Plain",
+      "1835": "Atessahra",
+      "1838": "Tungrad Ruins",
+      "1847": "Karasi Canyon",
+      "1849": "Shakhtar Wilds",
+      "1837": "City of the Dead"
+    },
+    "siege": {
+      "702": "Calpheon Territory",
+      "13420": "Valencia Territory",
+      "1152": "Mediah Territory",
+      "20": "Balenos Territory"
+    },
+    "panorama": {
+      "1": "Velia"
+    }
+  }
 }

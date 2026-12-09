@@ -11,16 +11,12 @@ export interface GameLocation extends GamePoint {
 /** Узел или территория осады на карте. */
 export interface MapNode {
   id: number;
-  name: string;
   location: GameLocation;
   polygon: GamePoint[];
-  /** Узел использует обновлённое смещение координат. */
-  new?: boolean;
 }
 
 export interface PanoramaNode {
   id: number;
-  name: string;
   location: GameLocation;
   image: string;
 }

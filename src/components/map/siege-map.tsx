@@ -15,6 +15,7 @@ import {
   TILE_URL,
 } from '@/lib/map/constants';
 import { createCameraIcon, createCastleIcon, createNodeIcon } from '@/lib/map/icons';
+import { nodeName } from '@/lib/map/names';
 import { useBoard } from '@/hooks/use-board';
 import { useHotkeys } from '@/hooks/use-hotkeys';
 import { useLayerVisibility } from '@/hooks/use-layer-visibility';
@@ -40,6 +41,11 @@ const GeomanControl = import.meta.env.DEV
   ? lazy(() => import('@/components/map/geoman-control').then((m) => ({ default: m.GeomanControl })))
   : null;
 
+// Границы из файлов игры (см. barriers-layer.tsx): тоже только в разработке.
+const BarriersLayer = import.meta.env.DEV
+  ? lazy(() => import('@/components/map/barriers-layer').then((m) => ({ default: m.BarriersLayer })))
+  : null;
+
 function SiegeMap({ onHelp }: { onHelp: () => void }) {
   const { t } = useTranslation();
   const [map, setMap] = useState<L.Map | null>(null);
@@ -59,6 +65,10 @@ function SiegeMap({ onHelp }: { onHelp: () => void }) {
 
   const [panoramaId, setPanoramaId] = useState<number | null>(null);
   const [isImportExportOpen, setIsImportExportOpen] = useState(false);
+  // Подписи зависят от языка: при его смене `t` меняется, и иконки собираются заново.
+  const nodeIcon = useCallback((node: { id: number }) => createNodeIcon(nodeName(t, 'node', node.id)), [t]);
+  const castleIcon = useCallback((node: { id: number }) => createCastleIcon(nodeName(t, 'siege', node.id)), [t]);
+  const cameraIcon = useCallback((node: { id: number }) => createCameraIcon(nodeName(t, 'panorama', node.id)), [t]);
   const handleNodeClick = useCallback(
     (nodeId: number) => setSelectedNodeId((prev) => (prev === nodeId ? null : nodeId)),
     [setSelectedNodeId],
@@ -114,6 +124,11 @@ function SiegeMap({ onHelp }: { onHelp: () => void }) {
               <GeomanControl />
             </Suspense>
           )}
+          {BarriersLayer && (
+            <Suspense>
+              <BarriersLayer />
+            </Suspense>
+          )}
           <DrawingLayer drawings={drawings} />
           {activeTool && (
             <DrawInput
@@ -129,13 +144,13 @@ function SiegeMap({ onHelp }: { onHelp: () => void }) {
             />
           )}
           {layers.panoramas && (
-            <NodeMarkersLayer nodes={panoramas} createIcon={createCameraIcon} onNodeClick={setPanoramaId} />
+            <NodeMarkersLayer nodes={panoramas} createIcon={cameraIcon} onNodeClick={setPanoramaId} />
           )}
           {layers.nodeRegions && <RegionHighlightLayer nodes={nodes} selectedNodeId={selectedNodeId} />}
-          {layers.nodes && <NodeMarkersLayer nodes={nodes} createIcon={createNodeIcon} onNodeClick={handleNodeClick} />}
+          {layers.nodes && <NodeMarkersLayer nodes={nodes} createIcon={nodeIcon} onNodeClick={handleNodeClick} />}
           {layers.siegeRegions && <RegionHighlightLayer nodes={siegeNodes} selectedNodeId={selectedNodeId} dashed />}
           {layers.siegeNodes && (
-            <NodeMarkersLayer nodes={siegeNodes} createIcon={createCastleIcon} onNodeClick={handleNodeClick} />
+            <NodeMarkersLayer nodes={siegeNodes} createIcon={castleIcon} onNodeClick={handleNodeClick} />
           )}
           <UserMarkersLayer
             markers={markers}
