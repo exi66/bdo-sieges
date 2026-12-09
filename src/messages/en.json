@@ -32,7 +32,6 @@
   "unlock": "Unlock",
   "delete": "Delete",
   "clear": "Clear",
-  "map_provider": "map provided by ",
   "settings": "Settings",
   "settings_description": "Map layers and controls",
   "import_error": "Invalid code",

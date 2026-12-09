@@ -5,7 +5,7 @@ import L from 'leaflet';
 import '@geoman-io/leaflet-geoman-free';
 import '@geoman-io/leaflet-geoman-free/dist/leaflet-geoman.css';
 import { pixelToGame } from '@/lib/map/coordinates';
-import { MAX_ZOOM } from '@/lib/map/constants';
+import { PROJECTION_ZOOM } from '@/lib/map/constants';
 
 type GeomanLang = Parameters<L.PM.PMMap['setLang']>[0];
 
@@ -39,7 +39,7 @@ function GeomanControl() {
 
       console.log(
         ring.map((ll) => {
-          const { x, y } = map.project(ll, MAX_ZOOM);
+          const { x, y } = map.project(ll, PROJECTION_ZOOM);
           const game = pixelToGame([x, y]);
           return { x: Number(game.x.toFixed(2)), y: Number(game.y.toFixed(2)) };
         }),

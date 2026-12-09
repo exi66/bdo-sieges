@@ -268,10 +268,6 @@
     }
   }
 
-  .leaflet-control-attribution {
-    @apply bg-popover/80! text-xs text-popover-foreground! backdrop-blur;
-  }
-
   .leaflet-container a {
     @apply text-primary;
   }

@@ -1,7 +1,7 @@
 import 'leaflet/dist/leaflet.css';
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { MapContainer, TileLayer, useMap } from 'react-leaflet';
+import { MapContainer, TileLayer } from 'react-leaflet';
 import L from 'leaflet';
 import { z } from 'zod';
 import { nodes, panoramas, siegeNodes } from '@/data';
@@ -12,7 +12,6 @@ import {
   MAX_ZOOM,
   MIN_ZOOM,
   TILE_BOUNDS,
-  TILE_PROVIDER_URL,
   TILE_URL,
 } from '@/lib/map/constants';
 import { createCameraIcon, createCastleIcon, createNodeIcon } from '@/lib/map/icons';
@@ -99,6 +98,7 @@ function SiegeMap({ onHelp }: { onHelp: () => void }) {
         <MapContainer
           ref={setMap}
           zoomControl={false}
+          attributionControl={false}
           crs={L.CRS.Simple}
           center={DEFAULT_CENTER}
           zoom={DEFAULT_ZOOM}
@@ -109,7 +109,6 @@ function SiegeMap({ onHelp }: { onHelp: () => void }) {
           doubleClickZoom={false}
           className="h-full w-full"
         >
-          <MapEvents />
           {GeomanControl && (
             <Suspense>
               <GeomanControl />
@@ -143,12 +142,7 @@ function SiegeMap({ onHelp }: { onHelp: () => void }) {
             onUpdateMarker={updateMarker}
             onDeleteMarker={(id) => board.remove({ markers: [id] })}
           />
-          <TileLayer
-            noWrap
-            bounds={TILE_BOUNDS}
-            attribution={`${t('map_provider')} <a href="${TILE_PROVIDER_URL}" target="_blank" rel="noopener">nodewar.gg</a>`}
-            url={TILE_URL}
-          />
+          <TileLayer noWrap bounds={TILE_BOUNDS} url={TILE_URL} />
         </MapContainer>
       </div>
 
@@ -202,18 +196,6 @@ function SiegeMap({ onHelp }: { onHelp: () => void }) {
       />
     </>
   );
-}
-
-/** Мелкая настройка карты. */
-function MapEvents() {
-  const map = useMap();
-
-  useEffect(() => {
-    // Убираем префикс «Leaflet» с флагом: https://github.com/Leaflet/Leaflet/pull/8109
-    map.attributionControl?.setPrefix('');
-  }, [map]);
-
-  return null;
 }
 
 export { SiegeMap };

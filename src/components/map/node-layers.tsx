@@ -3,13 +3,13 @@ import { Marker, Polygon, useMap } from 'react-leaflet';
 import type { DivIcon, LatLng, LatLngExpression } from 'leaflet';
 import type { GamePoint, MapNode } from '@/types/map';
 import { gameToPixel } from '@/lib/map/coordinates';
-import { MAX_ZOOM, WORLD_RING } from '@/lib/map/constants';
+import { PROJECTION_ZOOM, WORLD_RING } from '@/lib/map/constants';
 
 /** Перевод игровых координат в LatLng карты. */
 function useGameToLatLng() {
   const map = useMap();
   return useMemo(
-    () => (point: GamePoint, isNew?: boolean) => map.unproject(gameToPixel(point, isNew), MAX_ZOOM),
+    () => (point: GamePoint, isNew?: boolean) => map.unproject(gameToPixel(point, isNew), PROJECTION_ZOOM),
     [map],
   );
 }

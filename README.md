@@ -31,5 +31,3 @@ pnpm build        # сборка в dist/
 ```
 
 CI запускается на пуши и PR в `main`. Публикация на GitHub Pages — по тегу: `git tag vX.Y.Z && git push --tags`.
-
-Тайлы карты предоставлены [nodewar.gg](https://nodewar.gg/).

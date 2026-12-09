@@ -1,7 +1,9 @@
 import type { LatLngBoundsLiteral, LatLngTuple } from 'leaflet';
 
-/** Максимальный зум; в его пикселях заданы все проекции координат. */
-export const MAX_ZOOM = 8;
+/** Зум, в пикселях которого заданы все проекции координат (не предел зума карты). */
+export const PROJECTION_ZOOM = 8;
+/** Предел зума карты: зум 7 — родное разрешение радара клиента, глубже деталей нет. */
+export const MAX_ZOOM = 7;
 export const MIN_ZOOM = 4;
 export const DEFAULT_ZOOM = 4;
 export const DEFAULT_CENTER: LatLngTuple = [-140, 140];
@@ -26,7 +28,8 @@ export const WORLD_RING: LatLngTuple[] = [
   [-WORLD_HALF_HEIGHT, WORLD_HALF_WIDTH],
 ];
 
-export const TILE_URL = 'https://storage.nodewar.gg/map/tiles/{z}/{x}_{y}.webp';
-export const TILE_PROVIDER_URL = 'https://nodewar.gg/';
+/** Тайлы собраны из клиента игры (см. README); адрес можно переопределить через VITE_TILE_URL. */
+export const TILE_URL: string =
+  import.meta.env.VITE_TILE_URL || 'https://exi66.github.io/bdo-map-tiles/{z}/{x}_{y}.webp';
 
 export const COLOR_COUNT = 40;
