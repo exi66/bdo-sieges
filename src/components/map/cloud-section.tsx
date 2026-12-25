@@ -90,7 +90,17 @@ function CloudSection({ board, cloud, name, actions }: CloudSectionProps) {
       {!user.canCreate && (
         <Alert>
           <TriangleAlert />
-          <AlertDescription>{t('cloud.no_access')}</AlertDescription>
+          <AlertDescription>
+            <p>{t('cloud.experimental')}</p>
+            <ul className="mb-4 list-disc pl-4">
+              {t('cloud.features')
+                .split('\n')
+                .map((feature) => (
+                  <li key={feature}>{feature}</li>
+                ))}
+            </ul>
+            <p>{t('cloud.no_access')}</p>
+          </AlertDescription>
         </Alert>
       )}
     </Section>
