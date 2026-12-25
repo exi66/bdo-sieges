@@ -1,16 +1,19 @@
 /** IndexedDB сайта: карты и скриншоты маркеров. */
 const DB_NAME = 'bdo-sieges';
 
-export type StoreName = 'maps' | 'images';
+export type StoreName = 'maps' | 'images' | 'outbox';
 
 let opened: Promise<IDBDatabase> | null = null;
 
 function open(): Promise<IDBDatabase> {
   opened ??= new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, 1);
-    request.onupgradeneeded = () => {
-      request.result.createObjectStore('maps', { keyPath: 'id' });
-      request.result.createObjectStore('images');
+    const request = indexedDB.open(DB_NAME, 2);
+    request.onupgradeneeded = ({ oldVersion }) => {
+      if (oldVersion < 1) {
+        request.result.createObjectStore('maps', { keyPath: 'id' });
+        request.result.createObjectStore('images');
+      }
+      request.result.createObjectStore('outbox', { keyPath: 'mapId' });
     };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => {

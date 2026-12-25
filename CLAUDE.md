@@ -80,14 +80,14 @@ Check every change with `pnpm lint && pnpm format:check && pnpm typecheck && pnp
 
 ## This project: bdo-sieges
 
-Interactive map for planning Black Desert Online sieges (Leaflet, no backend). Site:
+Interactive map for planning Black Desert Online sieges (Leaflet; cloud maps on PocketBase). Site:
 https://exi66.github.io/bdo-sieges/. User docs: `README.md`.
 
 - Layout:
   - `src/map/` — the map itself, pure logic without React or storage (lint enforces it): coordinates, the board and its
     history, markers, drawings, build grid, images, Leaflet icons, the `.bdomap` format, old share codes.
   - `src/app/` — what the app does without React: IndexedDB (`db.ts`, `map-store.ts`, `image-store.ts`), opening a map
-    file, migration of old storage.
+    file, migration of old storage. `app/cloud/` talks to the server.
   - `src/components/` — our React components (`map/`: the map, its layers, toolbar, dialogs); `ui/` is shadcn.
   - `src/hooks/` — every hook of the app. `src/lib/` — only the starter files (`utils`, `i18n`, `storage`, `app`).
   - `src/data/` (nodes and territories in game coordinates).
@@ -137,5 +137,18 @@ https://exi66.github.io/bdo-sieges/. User docs: `README.md`.
   (`nodeName()` in `src/map/names.ts`); `src/data` holds no names. Node names are the game's own, from its
   `languagedata_<lang>.loc` (LOC type 29, key = node id; ru from the RU client, en from the EU client), so a new node needs a
   name in both languages — `test/names.test.ts` checks it. Siege territory names are ours.
-- No HTTP of its own yet, so the starter's `src/lib/api.ts` and ky are not here. The backend being prepared is
-  `exi66/bdo-sieges-api` (PocketBase); the site does not talk to it.
+- Cloud maps: `exi66/bdo-sieges-api` (PocketBase; `VITE_API_URL` overrides the production address), through the
+  PocketBase SDK, so the starter's `src/lib/api.ts` and ky are not here. Discord sign-in; creating maps needs
+  `canCreate` set by hand in the admin. A map is local or cloud: uploading moves it (the local one is deleted once
+  everything is on the server), a copy stays where its original
+  is (somebody else's map is copied to the browser).
+  - `map/objects.ts` is the one schema of an object for the file and the database. Ids are 15 chars a-z0-9.
+  - Only the owner edits. `app/cloud/writer.ts` sends the difference between the server and the screen.
+  - The address is the link: `?map=<id>` while a shared cloud map is open, `#<id>` while a marker window is open.
+  - The owner's map also follows its own records (another device): `writer.remote` takes a change unless that object
+    has unsent edits. Unsent edits are kept in IndexedDB (`app/outbox.ts`) and rebased on the next open (`map/sync.ts`).
+  - A map shared by link is view only and live: `watch.ts` follows the records, `presence.ts` carries the owner's
+    cursor, tool, open marker and typed label (nothing stored). With nobody watching, the owner only sends a
+    heartbeat.
+  - "Follow the author" is a locked stream (`use-follow-author.ts`): the map is `inert` and shows the author's view,
+    layers, selected node, marker window and zoomed screenshot from presence; the viewer's own settings are untouched.

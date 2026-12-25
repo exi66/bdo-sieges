@@ -19,7 +19,7 @@ export type MarkerType = 0 | 1 | 2;
 
 /** Маркер пользователя: хранится в IndexedDB вместе с картой, в файл карты переводится map-file.ts. */
 export interface UserMarker {
-  id: number;
+  id: string;
   type: MarkerType;
   position: { lat: number; lng: number };
   color: number | null;
@@ -39,7 +39,7 @@ export type MapPoint = [number, number];
 
 /** Нарисованная фигура. У rect и circle две точки (углы; центр и край), у text — одна. */
 export interface Drawing {
-  id: number;
+  id: string;
   type: DrawingType;
   /** Игровой цвет 1–40, как у маркеров (класс color-N). */
   color: number;

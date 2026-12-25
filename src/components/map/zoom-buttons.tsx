@@ -7,7 +7,7 @@ import { ButtonGroup } from '@/components/ui/button-group';
 import { Tip } from '@/components/tip';
 
 /** Кнопки масштаба вместо стандартных из Leaflet. Стоят вне карты, чтобы клики не доставались ей. */
-function ZoomButtons({ map }: { map: Map }) {
+function ZoomButtons({ map, disabled }: { map: Map; disabled: boolean }) {
   const { t } = useTranslation();
   const subscribe = useCallback(
     (onChange: () => void) => {
@@ -27,7 +27,7 @@ function ZoomButtons({ map }: { map: Map }) {
           size="icon-sm"
           variant="ghost"
           aria-label={t('zoom_in')}
-          disabled={zoom >= map.getMaxZoom()}
+          disabled={disabled || zoom >= map.getMaxZoom()}
           onClick={() => map.zoomIn()}
         >
           <Plus />
@@ -38,7 +38,7 @@ function ZoomButtons({ map }: { map: Map }) {
           size="icon-sm"
           variant="ghost"
           aria-label={t('zoom_out')}
-          disabled={zoom <= map.getMinZoom()}
+          disabled={disabled || zoom <= map.getMinZoom()}
           onClick={() => map.zoomOut()}
         >
           <Minus />

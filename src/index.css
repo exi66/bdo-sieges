@@ -230,16 +230,19 @@
   .map-shape {
     stroke: var(--color);
   }
+  /* Подпись на карте выглядит как подпись маркера (MARKER_LABEL_CLASS), выбранный цвет — на рамке. */
   .map-text span {
     position: absolute;
     transform: translate(-50%, -50%);
     white-space: nowrap;
-    color: var(--color);
-    font-weight: 700;
+    border: 1px solid var(--color);
+    background: color-mix(in oklab, var(--popover) 90%, transparent);
+    color: var(--popover-foreground);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+    padding: 0.17em 0.5em;
+    font-family: var(--font-mono);
     line-height: 1;
-    text-shadow:
-      0 0 3px #000,
-      0 0 3px #000;
   }
 
   /* Во время рисования клики не должны доставаться маркерам и узлам. */
@@ -441,10 +444,18 @@
   }
   /*
  * Значок на маркере: картинка из .icon-* служит маской, а цвет считается по фону (--color):
- * на светлых цветах чёрный, на остальных белый.
+ * на светлых цветах чёрный, на остальных белый. От этого же цвета зависит контур маркера.
  */
+  .marker-glyph,
+  .marker-shape {
+    --contrast: oklch(from var(--color, #ff0000) clamp(0, (0.75 - l) * 1000, 1) 0 0);
+  }
+  /* Контур маркера считается так же, как значок: от цвета маркера, а не от темы. */
+  .marker-shape {
+    stroke: color-mix(in oklab, var(--contrast) 80%, transparent);
+  }
   .marker-glyph {
-    background-color: oklch(from var(--color, #ff0000) clamp(0, (0.75 - l) * 1000, 1) 0 0);
+    background-color: var(--contrast);
     mask: var(--glyph, linear-gradient(transparent, transparent)) center / contain no-repeat;
   }
   /*
@@ -502,4 +513,36 @@
 }
 .marker-popup .leaflet-popup-tip {
   background: var(--popover);
+}
+
+/* Название карточки при наведении: в цветах темы, как подпись маркера и панель инструментов. */
+.leaflet-tooltip.marker-tooltip {
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0;
+  background: color-mix(in oklab, var(--popover) 90%, transparent);
+  color: var(--popover-foreground);
+  backdrop-filter: blur(8px);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+/* Хвостик полупрозрачной подложке только мешает. */
+.leaflet-tooltip.marker-tooltip::before {
+  display: none;
+}
+
+/* Курсор автора чужой карты двигается порциями: сглаживаем. */
+.author-cursor {
+  transition: transform 0.1s linear;
+}
+
+/* Вложенному диалогу Base UI свой затемнённый фон не рисует: гасим и размываем окно под ним, как остальную страницу. */
+[data-slot='dialog-content'][data-nested-dialog-open]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  background: rgb(0 0 0 / 0.2);
+  backdrop-filter: blur(4px);
 }

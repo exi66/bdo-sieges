@@ -5,7 +5,7 @@ import { encodeShareCode } from './encode-share-code';
 import type { Drawing, UserMarker } from '@/types/map';
 
 const marker: UserMarker = {
-  id: 1,
+  id: 'm00000000000001',
   type: 2,
   position: { lat: -140, lng: 140 },
   color: 5,
@@ -16,8 +16,13 @@ const marker: UserMarker = {
 
 describe('markers', () => {
   it('fills optional fields', () => {
-    const bare = { id: 1, type: 0, position: { lat: 0, lng: 0 } };
+    const bare = { id: 'm00000000000001', type: 0, position: { lat: 0, lng: 0 } };
     expect(markersSchema.parse([bare])).toEqual([{ ...bare, color: null, icon: null, tooltip: '', draggable: false }]);
+  });
+
+  it('gives the numeric ids of older versions new ones', () => {
+    const [parsed] = markersSchema.parse([{ ...marker, id: 1700000000000 }]);
+    expect(parsed.id).toMatch(/^[a-z0-9]{15}$/);
   });
 
   it('rejects a whole import with a broken entry but keeps the good stored ones', () => {
@@ -28,7 +33,7 @@ describe('markers', () => {
 });
 
 const drawing: Drawing = {
-  id: 2,
+  id: 'd00000000000002',
   type: 'arrow',
   color: 8,
   size: 1,

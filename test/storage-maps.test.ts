@@ -20,7 +20,7 @@ async function setup(local: Record<string, string> = {}) {
 }
 
 const marker = {
-  id: 1,
+  id: 'm00000000000001',
   type: 2,
   position: { lat: -10, lng: 10 },
   color: 1,

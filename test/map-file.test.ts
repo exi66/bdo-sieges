@@ -9,7 +9,7 @@ const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2, 3]);
 const board: Board = {
   markers: [
     {
-      id: 7,
+      id: 'm00000000000007',
       type: 0,
       position: gameToLatLng({ x: -12345, y: 67890 }),
       color: 3,
@@ -23,7 +23,7 @@ const board: Board = {
   ],
   drawings: [
     {
-      id: 7,
+      id: 'd00000000000007',
       type: 'arrow',
       color: 18,
       size: 1,

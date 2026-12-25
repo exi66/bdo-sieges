@@ -4,11 +4,6 @@ export const IMAGE_TYPES: Record<string, string> = { 'image/webp': 'webp', 'imag
 export const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 const MAX_SIDE = 2560;
 
-export function createImageId(): string {
-  const alphabet = '0123456789abcdefghijklmnopqrstuvwxyz';
-  return Array.from(crypto.getRandomValues(new Uint8Array(15)), (byte) => alphabet[byte % alphabet.length]).join('');
-}
-
 /** Тип по первым байтам: расширению из чужого файла не верим. */
 export function imageType(bytes: Uint8Array): string | null {
   const starts = (at: number, signature: number[]) => signature.every((byte, i) => bytes[at + i] === byte);

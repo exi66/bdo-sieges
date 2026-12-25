@@ -1,10 +1,12 @@
 import { z } from 'zod';
 import type { Drawing, MapPoint } from '@/types/map';
 import { COLOR_COUNT } from '@/map/constants';
+import { idSchema } from '@/map/id';
 
 /** Толщина линии и кегль текста в экранных пикселях: не меняются с зумом. */
 export const STROKE_WIDTHS = [2, 4, 6, 10, 14] as const;
-export const TEXT_SIZES = [12, 14, 18, 24, 32] as const;
+// Обычный (DEFAULT_SIZE) — как подпись маркера.
+export const TEXT_SIZES = [10, 12, 16, 22, 30] as const;
 export const DEFAULT_SIZE = 1;
 /** Игровой жёлтый: хорошо виден на карте. */
 export const DEFAULT_DRAW_COLOR = 18;
@@ -15,7 +17,7 @@ export const strokeWidth = (d: Pick<Drawing, 'type' | 'size'>) =>
   STROKE_WIDTHS[d.size] * (d.type === 'highlight' ? 4 : 1);
 
 const drawingSchema: z.ZodType<Drawing> = z.object({
-  id: z.number(),
+  id: idSchema,
   type: z.enum(['pen', 'highlight', 'line', 'arrow', 'rect', 'circle', 'text']),
   color: z.number().int().min(1).max(COLOR_COUNT),
   size: z

@@ -29,7 +29,8 @@ function Shape({ drawing }: { drawing: Drawing }) {
       iconSize: [0, 0],
       html: `<span class="color-${drawing.color}" style="font-size:${TEXT_SIZES[drawing.size]}px">${escapeHtml(drawing.text ?? '')}</span>`,
     });
-    return <Marker position={a} icon={icon} interactive={false} pmIgnore />;
+    // Поверх значков нодов: иначе подпись под ними не прочитать.
+    return <Marker position={a} icon={icon} interactive={false} pmIgnore zIndexOffset={1000} />;
   }
   if (type === 'rect') return <Rectangle bounds={[a, b]} {...style} />;
   if (type === 'circle') return <Circle center={a} radius={Math.hypot(b[0] - a[0], b[1] - a[1])} {...style} />;

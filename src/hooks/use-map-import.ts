@@ -12,7 +12,7 @@ export interface Incoming {
 
 /**
  * Единственный путь, которым чужая карта попадает к пользователю. Пустую текущую заменяет сразу, про непустую
- * спрашивает: `pending` ждёт выбора.
+ * спрашивает: `pending` ждёт выбора. Если открытую нельзя менять, открывается новой картой.
  */
 export function useMapImport(board: ReturnType<typeof useBoard>, onStart: () => void) {
   const [reading, setReading] = useState(false);
@@ -39,7 +39,8 @@ export function useMapImport(board: ReturnType<typeof useBoard>, onStart: () => 
   const receive = (incoming: Incoming) => {
     onStart();
     setFailed(false);
-    if (isEmptyBoard(latest.current)) replace(incoming);
+    if (latest.current.readOnly) latest.current.createMap(incoming.title, incoming.board);
+    else if (isEmptyBoard(latest.current)) replace(incoming);
     else setPending(incoming);
   };
 

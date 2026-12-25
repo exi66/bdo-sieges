@@ -1,7 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FolderOpen, Moon, Sun } from 'lucide-react';
-import { HotkeysDialog } from '@/components/hotkeys-dialog';
 import { Loader } from '@/components/loader';
 import { useTheme } from '@/components/theme-provider';
 import { Tip } from '@/components/tip';
@@ -71,10 +70,14 @@ export default function App() {
       </header>
       <main className="relative min-h-0 flex-1">
         <Suspense fallback={<Loader label={t('loading.maps')} />}>
-          <SiegeMap onHelp={() => setHelp(true)} isMapsOpen={isMapsOpen} onMapsOpenChange={setIsMapsOpen} />
+          <SiegeMap
+            isHelpOpen={help}
+            onHelpOpenChange={setHelp}
+            isMapsOpen={isMapsOpen}
+            onMapsOpenChange={setIsMapsOpen}
+          />
         </Suspense>
       </main>
-      <HotkeysDialog open={help} onOpenChange={setHelp} />
     </div>
   );
 }

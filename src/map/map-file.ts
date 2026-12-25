@@ -1,14 +1,22 @@
 import { strFromU8, strToU8, unzipSync, zipSync, type Zippable } from 'fflate';
 import { z } from 'zod';
-import type { Board, Drawing, UserMarker } from '@/types/map';
-import { gameToLatLng, latLngToGame } from '@/map/coordinates';
-import { drawingsSchema, roundPoint } from '@/map/drawings';
-import { MAX_BODY_LENGTH, MAX_IMAGES, MAX_TITLE_LENGTH, createId, markersSchema } from '@/map/markers';
-import { IMAGE_TYPES, MAX_IMAGE_BYTES, createImageId, imageType } from '@/map/images';
+import type { Board } from '@/types/map';
+import { drawingsSchema } from '@/map/drawings';
+import { createId } from '@/map/id';
+import {
+  drawingFromObject,
+  drawingObjectSchema,
+  drawingToObject,
+  markerFromObject,
+  markerObjectSchema,
+  markerToObject,
+} from '@/map/objects';
+import { MAX_IMAGES, markersSchema } from '@/map/markers';
+import { IMAGE_TYPES, MAX_IMAGE_BYTES, imageType } from '@/map/images';
 
 /**
  * Файл карты `.bdomap` — zip: `map.json` и картинки в `images/`.
- * Схема объектов (`kind`, `data`, `title`, `body`, `images`) та же, что будет в базе. Координаты игровые,
+ * Схема объектов та же, что в базе (objects.ts). Координаты игровые,
  * чтобы файл не зависел от проекции и тайлов.
  */
 export const MAP_FILE_EXTENSION = '.bdomap';
@@ -17,83 +25,24 @@ const FORMAT = 'bdo-sieges-map';
 const MAP_JSON = 'map.json';
 const MAX_JSON_BYTES = 20 * 1024 * 1024;
 
-const pointSchema = z.tuple([z.number(), z.number()]);
-
-const markerObjectSchema = z.object({
+const fileMarkerSchema = markerObjectSchema.extend({
   id: z.string(),
-  kind: z.literal('marker'),
-  data: z.object({
-    type: z.number(),
-    x: z.number(),
-    y: z.number(),
-    color: z.number().nullish(),
-    icon: z.string().nullish(),
-    label: z.string().optional(),
-    draggable: z.boolean().optional(),
-  }),
-  title: z.string().max(MAX_TITLE_LENGTH).optional(),
-  body: z.string().max(MAX_BODY_LENGTH).optional(),
   images: z
     .array(z.string().regex(/^images\/[\w-]+\.(webp|png|jpg)$/))
     .max(MAX_IMAGES)
     .optional(),
 });
 
-const drawingObjectSchema = z.object({
-  id: z.string(),
-  kind: z.literal('drawing'),
-  data: z.object({
-    type: z.string(),
-    color: z.number(),
-    size: z.number(),
-    points: z.array(pointSchema),
-    text: z.string().optional(),
-  }),
-});
+const fileDrawingSchema = drawingObjectSchema.extend({ id: z.string() });
 
 const mapFileSchema = z.object({
   format: z.literal(FORMAT),
   version: z.literal(1),
   title: z.string().max(MAX_MAP_TITLE_LENGTH),
-  objects: z.array(z.discriminatedUnion('kind', [markerObjectSchema, drawingObjectSchema])),
+  objects: z.array(z.discriminatedUnion('kind', [fileMarkerSchema, fileDrawingSchema])),
 });
 
 export type MapFile = z.infer<typeof mapFileSchema>;
-
-/** Id объекта в файле: 15 символов, как у записей PocketBase. */
-const objectId = (prefix: 'm' | 'd', id: number) => prefix + String(id).padStart(14, '0');
-
-function markerToObject(m: UserMarker, imagePaths: string[]): MapFile['objects'][number] {
-  const { x, y } = latLngToGame(m.position);
-  return {
-    id: objectId('m', m.id),
-    kind: 'marker',
-    data: {
-      type: m.type,
-      x: Math.round(x),
-      y: Math.round(y),
-      color: m.color,
-      icon: m.icon,
-      label: m.tooltip,
-      draggable: m.draggable === true,
-    },
-    title: m.title || undefined,
-    body: m.body || undefined,
-    images: imagePaths.length ? imagePaths : undefined,
-  };
-}
-
-function drawingToObject(d: Drawing): MapFile['objects'][number] {
-  const points = d.points.map(([lat, lng]): [number, number] => {
-    const { x, y } = latLngToGame({ lat, lng });
-    return [Math.round(x), Math.round(y)];
-  });
-  return {
-    id: objectId('d', d.id),
-    kind: 'drawing',
-    data: { type: d.type, color: d.color, size: d.size, points, text: d.text },
-  };
-}
 
 /** Картинка, которую не нашли в хранилище, в файл не попадает. */
 export async function packMap(
@@ -115,9 +64,9 @@ export async function packMap(
       files[path] = [new Uint8Array(await blob.arrayBuffer()), { level: 0 }];
       paths.push(path);
     }
-    objects.push(markerToObject(marker, paths));
+    objects.push({ id: marker.id, ...markerToObject(marker), images: paths.length ? paths : undefined });
   }
-  objects.push(...board.drawings.map(drawingToObject));
+  objects.push(...board.drawings.map((d) => ({ id: d.id, ...drawingToObject(d) })));
 
   const file: MapFile = { format: FORMAT, version: 1, title, objects };
   files[MAP_JSON] = strToU8(JSON.stringify(file, null, 1));
@@ -148,31 +97,20 @@ export function unpackMap(bytes: Uint8Array): OpenedMap | null {
     for (const [path, content] of Object.entries(contents)) {
       const type = imageType(content);
       if (!type) continue;
-      const id = createImageId();
+      const id = createId();
       ids.set(path, id);
       images.push({ id, blob: new Blob([new Uint8Array(content)], { type }) });
     }
 
     const markers: unknown[] = [];
     const drawings: unknown[] = [];
+    // Id из файла не берём: карту могли открыть дважды.
     for (const object of file.objects) {
       if (object.kind === 'marker') {
-        const { x, y, label, ...data } = object.data;
-        markers.push({
-          ...data,
-          id: createId(markers as { id: number }[]),
-          position: gameToLatLng({ x, y }),
-          tooltip: label,
-          title: object.title,
-          body: object.body,
-          images: object.images?.flatMap((path) => ids.get(path) ?? []),
-        });
+        const paths = object.images?.flatMap((path) => ids.get(path) ?? []);
+        markers.push(markerFromObject(object, createId(), paths));
       } else {
-        const points = object.data.points.map(([x, y]) => {
-          const { lat, lng } = gameToLatLng({ x, y });
-          return roundPoint([lat, lng]);
-        });
-        drawings.push({ ...object.data, points, id: createId(drawings as { id: number }[]) });
+        drawings.push(drawingFromObject(object, createId()));
       }
     }
 

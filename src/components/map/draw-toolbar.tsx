@@ -24,6 +24,8 @@ interface DrawToolbarProps {
   onSize: (size: number) => void;
   stamp: Stamp;
   onStamp: (stamp: Stamp) => void;
+  /** Чужая карта: инструментов правки нет. */
+  readOnly: boolean;
   canUndo: boolean;
   canRedo: boolean;
   onUndo: () => void;
@@ -41,7 +43,8 @@ const Sep = () => <span className="mx-1 h-6 w-px bg-border" />;
 
 function DrawToolbar(props: DrawToolbarProps) {
   const { t } = useTranslation();
-  const { tool, color, size, stamp, onStamp } = props;
+  const { tool, color, size, stamp, onStamp, readOnly } = props;
+  const tools = readOnly ? DRAW_TOOLS.filter((item) => item.id === 'pan') : DRAW_TOOLS;
   const drawsShape = tool !== 'pan' && tool !== 'erase' && tool !== 'marker';
   const actions = [
     { icon: Undo2, label: t('draw.undo'), keys: ['Ctrl', 'Z'], disabled: !props.canUndo, run: props.onUndo },
@@ -52,7 +55,7 @@ function DrawToolbar(props: DrawToolbarProps) {
   return (
     <>
       <Frame role="toolbar" aria-label={t('draw.title')} className={`${PANEL} flex flex-wrap items-center gap-1`}>
-        {DRAW_TOOLS.map(({ id, icon: Icon, labelKey, hotkey }) => (
+        {tools.map(({ id, icon: Icon, labelKey, hotkey }) => (
           <Tip key={id} content={t(labelKey)} keys={[hotkey]} side="top">
             <Button
               size="icon-sm"
@@ -66,16 +69,20 @@ function DrawToolbar(props: DrawToolbarProps) {
           </Tip>
         ))}
         <Sep />
-        <div className="flex gap-1">
-          {actions.map(({ icon: Icon, label, keys, disabled, run }) => (
-            <Tip key={label} content={label} keys={keys} side="top">
-              <Button size="icon-sm" variant="ghost" aria-label={label} disabled={disabled} onClick={run}>
-                <Icon />
-              </Button>
-            </Tip>
-          ))}
-        </div>
-        <Sep />
+        {!readOnly && (
+          <>
+            <div className="flex gap-1">
+              {actions.map(({ icon: Icon, label, keys, disabled, run }) => (
+                <Tip key={label} content={label} keys={keys} side="top">
+                  <Button size="icon-sm" variant="ghost" aria-label={label} disabled={disabled} onClick={run}>
+                    <Icon />
+                  </Button>
+                </Tip>
+              ))}
+            </div>
+            <Sep />
+          </>
+        )}
         {props.children}
         {/* На телефоне клавиатуры нет — кнопка ни к чему. */}
         <div className="flex max-sm:hidden pointer-coarse:hidden">

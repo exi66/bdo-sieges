@@ -13,6 +13,7 @@ interface MarkerPopupProps {
   marker: UserMarker;
   label: string;
   onClose: () => void;
+  autoPan: boolean;
   children: ReactNode;
 }
 
@@ -20,7 +21,7 @@ interface MarkerPopupProps {
  * `Popup` Leaflet над маркером. Открытым управляет React: сам Leaflet его не закрывает, а щелчок по карте и
  * Escape вызывают `onClose`.
  */
-function MarkerPopup({ marker, label, onClose, children }: MarkerPopupProps) {
+function MarkerPopup({ marker, label, onClose, autoPan, children }: MarkerPopupProps) {
   const popup = useRef<L.Popup>(null);
   const [content, setContent] = useState<HTMLDivElement | null>(null);
 
@@ -58,6 +59,7 @@ function MarkerPopup({ marker, label, onClose, children }: MarkerPopupProps) {
       closeOnClick={false}
       closeOnEscapeKey={false}
       autoClose={false}
+      autoPan={autoPan}
       autoPanPaddingTopLeft={[56, 8]}
       autoPanPaddingBottomRight={[8, TOOLBAR_HEIGHT]}
     >

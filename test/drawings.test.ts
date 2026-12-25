@@ -6,7 +6,7 @@ import type { Drawing, MapPoint } from '@/types/map';
 
 const project = ([x, y]: MapPoint) => ({ x, y });
 const shape = (type: Drawing['type'], points: MapPoint[], text?: string): Drawing => ({
-  id: 1,
+  id: 'd00000000000001',
   type,
   color: 1,
   size: 0,

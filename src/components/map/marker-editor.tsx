@@ -27,15 +27,15 @@ function MarkerEditor({ marker, onUpdate, onDelete, onOpenCard, onClose }: Marke
   return (
     <div onContextMenu={(e) => e.preventDefault()}>
       <FrameBar title={t('marker')} onClose={onClose} />
-      <div className="flex flex-col gap-1 p-1">
+      <div className="flex flex-col gap-2 p-3">
         <Button variant="outline" size="sm" className="w-full" onClick={onOpenCard}>
           <FileText />
           {t('card.open')}
         </Button>
         <Separator />
-        <ColorSelect className="p-1" color={marker.color} setColor={(color) => onUpdate({ color })} />
+        <ColorSelect color={marker.color} setColor={(color) => onUpdate({ color })} />
         <Separator />
-        <IconSelect className="p-1" icon={marker.icon} setIcon={(icon) => onUpdate({ icon })} />
+        <IconSelect icon={marker.icon} setIcon={(icon) => onUpdate({ icon })} />
         <Separator />
         <div className="relative">
           <Input

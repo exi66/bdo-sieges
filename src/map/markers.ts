@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { MarkerType, UserMarker } from '@/types/map';
 import { COLOR_COUNT } from '@/map/constants';
+import { idSchema } from '@/map/id';
 
 export const MARKER_TYPES = [
   { type: 0, langKey: 'tool_fortress' },
@@ -38,7 +39,7 @@ export const isMarkerIcon = (value: unknown): value is string => (MARKER_ICONS a
 
 /** Маркер из недоверенного источника (localStorage, код импорта): проверка и нормализация. */
 const markerSchema: z.ZodType<UserMarker> = z.object({
-  id: z.number(),
+  id: idSchema,
   type: z.literal([0, 1, 2]),
   position: z.object({ lat: z.number(), lng: z.number() }),
   color: z
@@ -75,12 +76,6 @@ export const storedMarkersSchema = z.array(z.unknown()).transform((items) =>
     return result.success ? [result.data] : [];
   }),
 );
-
-/** Уникальный id, даже если маркеры добавляются быстрее, чем раз в мс. */
-export function createId(existing: { id: number }[]): number {
-  const maxId = existing.reduce((max, m) => Math.max(max, m.id), 0);
-  return Math.max(Date.now(), maxId + 1);
-}
 
 export function escapeHtml(text: string): string {
   return text

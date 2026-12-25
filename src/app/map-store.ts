@@ -3,7 +3,8 @@ import type { Board } from '@/types/map';
 import { run } from '@/app/db';
 import { storedDrawingsSchema } from '@/map/drawings';
 import { pruneImages } from '@/app/image-store';
-import { createImageId } from '@/map/images';
+import { readAllUnsent } from '@/app/outbox';
+import { createId } from '@/map/id';
 import { storedMarkersSchema } from '@/map/markers';
 import { readStored, writeStored } from '@/lib/storage';
 
@@ -26,7 +27,7 @@ const savedMapSchema = z.object({
 
 export const newMap = (title = '', board: Board = { markers: [], drawings: [] }): SavedMap => ({
   ...board,
-  id: createImageId(),
+  id: createId(),
   title,
   created: Date.now(),
 });
@@ -63,8 +64,14 @@ async function load() {
   const currentId = readStored(CURRENT_KEY, z.string());
   const current = maps.find((map) => map.id === currentId) ?? maps[0];
 
-  const used = new Set(maps.flatMap((map) => map.markers.flatMap((marker) => marker.images ?? [])));
-  void pruneImages(used, started).catch(() => {});
+  // Картинки из недошедших правок облачной карты тоже нужны: на сервере их ещё нет.
+  void readAllUnsent()
+    .then((unsent) => {
+      const boards = [...maps, ...unsent.map((entry) => entry.board)];
+      const used = new Set(boards.flatMap((board) => board.markers.flatMap((marker) => marker.images ?? [])));
+      return pruneImages(used, started);
+    })
+    .catch(() => {});
   return { maps, current };
 }
 

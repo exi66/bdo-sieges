@@ -13,7 +13,7 @@ interface DrawInputProps {
   size: number;
   board: Board;
   onDraw: (drawing: NewDrawing) => void;
-  onErase: (ids: { markers?: number[]; drawings?: number[] }, gesture: string) => void;
+  onErase: (ids: { markers?: string[]; drawings?: string[] }, gesture: string) => void;
   onText: (at: MapPoint, screen: Pixel) => void;
   onStamp: (at: MapPoint) => void;
 }
@@ -136,7 +136,7 @@ function DrawInput(props: DrawInputProps) {
     };
   }, [map]);
 
-  return draft && <DrawingLayer key={draft.color} drawings={[{ ...draft, id: 0 }]} />;
+  return draft && <DrawingLayer key={draft.color} drawings={[{ ...draft, id: 'draft' }]} />;
 }
 
 export { DrawInput };

@@ -3,7 +3,7 @@ import type { UserMarker } from '@/types/map';
 
 /** Открытое окно маркера: карточка (щелчок) или вид (правый щелчок). */
 export interface MarkerWindowState {
-  id: number;
+  id: string;
   kind: 'card' | 'editor';
 }
 

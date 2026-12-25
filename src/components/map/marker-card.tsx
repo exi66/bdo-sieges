@@ -6,31 +6,44 @@ import remarkGfm from 'remark-gfm';
 import { Eye, ImagePlus, Pencil, X } from 'lucide-react';
 import type { UserMarker } from '@/types/map';
 import { saveImage } from '@/app/image-store';
-import { compressImage, createImageId } from '@/map/images';
+import { createId } from '@/map/id';
+import { compressImage } from '@/map/images';
 import { MAX_BODY_LENGTH, MAX_IMAGES, MAX_TITLE_LENGTH, hasCard } from '@/map/markers';
 import { useImageUrl } from '@/hooks/use-image-url';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { Spinner } from '@/components/ui/spinner';
 import { Tip } from '@/components/tip';
 import { FrameBar } from '@/components/frame';
 
 interface MarkerCardProps {
   marker: UserMarker;
+  readOnly: boolean;
   onUpdate: (updates: { title?: string; body?: string; images?: string[] }) => void;
   onAddImages: (ids: string[]) => void;
   onClose: () => void;
+  /** Смотрим за автором: картинку во весь экран открывает он; закрыв её сами, выходим из слежки. */
+  stream?: { image: string | null; stop: () => void };
+  onZoom: (image: string | null) => void;
 }
 
 const imageFiles = (data: DataTransfer | null) =>
   [...(data?.files ?? [])].filter((file) => file.type.startsWith('image/'));
 
 /** Карточка маркера: заголовок, текст и скриншоты. */
-function MarkerCard({ marker, onUpdate, onAddImages, onClose }: MarkerCardProps) {
+function MarkerCard({ marker, readOnly, onUpdate, onAddImages, onClose, stream, onZoom }: MarkerCardProps) {
   const { t } = useTranslation();
   // Пустую карточку открывают, чтобы заполнить.
-  const [editing, setEditing] = useState(() => !hasCard(marker));
-  const [zoomed, setZoomed] = useState<string | null>(null);
+  const [editingWanted, setEditing] = useState(() => !hasCard(marker));
+  const editing = editingWanted && !readOnly;
+  const [opened, setZoomed] = useState<string | null>(null);
+  const zoomed = stream ? stream.image : opened;
+  // Открытое во весь экран видят те, кто следит за нами.
+  useEffect(() => {
+    onZoom(opened);
+    return () => onZoom(null);
+  }, [opened, onZoom]);
   const [imageError, setImageError] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const images = marker.images ?? [];
@@ -40,7 +53,7 @@ function MarkerCard({ marker, onUpdate, onAddImages, onClose }: MarkerCardProps)
     setImageError(false);
     for (const file of files.slice(0, free)) {
       try {
-        const id = createImageId();
+        const id = createId();
         await saveImage(id, await compressImage(file));
         onAddImages([id]);
       } catch {
@@ -88,11 +101,13 @@ function MarkerCard({ marker, onUpdate, onAddImages, onClose }: MarkerCardProps)
           )
         }
         actions={
-          <Tip content={toggleLabel}>
-            <Button variant="ghost" size="icon-xs" aria-label={toggleLabel} onClick={() => setEditing(!editing)}>
-              {editing ? <Eye /> : <Pencil />}
-            </Button>
-          </Tip>
+          !readOnly && (
+            <Tip content={toggleLabel}>
+              <Button variant="ghost" size="icon-xs" aria-label={toggleLabel} onClick={() => setEditing(!editing)}>
+                {editing ? <Eye /> : <Pencil />}
+              </Button>
+            </Tip>
+          )
         }
         onClose={onClose}
       />
@@ -164,7 +179,7 @@ function MarkerCard({ marker, onUpdate, onAddImages, onClose }: MarkerCardProps)
         {imageError && <p className="text-xs text-destructive">{t('card.image_error')}</p>}
       </div>
 
-      <Dialog open={zoomed !== null} onOpenChange={(open) => !open && setZoomed(null)}>
+      <Dialog open={zoomed !== null} onOpenChange={(open) => !open && (stream ? stream.stop() : setZoomed(null))}>
         <DialogContent showCloseButton={false} className="w-fit max-w-[95vw] p-2 sm:max-w-[95vw]">
           {/* Над подложкой, а не на картинке: на скриншоте его не разглядеть. */}
           <DialogClose
@@ -190,7 +205,7 @@ interface CardImageProps {
 
 function CardImage({ id, label, onOpen, onRemove }: CardImageProps) {
   const { t } = useTranslation();
-  const url = useImageUrl(id);
+  const url = useImageUrl(id, true);
 
   return (
     <div className="relative size-15 border transition-colors has-[>button:first-child:hover]:border-foreground">
@@ -217,8 +232,16 @@ function CardImage({ id, label, onOpen, onRemove }: CardImageProps) {
 }
 
 function FullImage({ id, label }: { id: string; label: string }) {
+  const { t } = useTranslation();
+  // Чужая картинка сначала качается с сервера: окно не должно быть пустым.
   const url = useImageUrl(id);
-  return url ? <img src={url} alt={label} className="max-h-[80svh] max-w-full object-contain" /> : null;
+  if (url) return <img src={url} alt={label} className="max-h-[80svh] max-w-full object-contain" />;
+
+  return (
+    <div className="flex h-40 w-64 items-center justify-center text-muted-foreground">
+      {url === null ? t('card.missing_image') : <Spinner />}
+    </div>
+  );
 }
 
 export { MarkerCard };

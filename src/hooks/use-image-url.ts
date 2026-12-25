@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
-import { loadImage } from '@/app/image-store';
+import { loadImage, loadThumbnail } from '@/app/cloud/images';
 
-/** Адрес скриншота из хранилища: `undefined`, пока читается, `null`, если его там нет. */
-export function useImageUrl(id: string) {
+/** Адрес скриншота из браузера или с сервера: `undefined`, пока читается, `null`, если его там нет. */
+export function useImageUrl(id: string, thumbnail = false) {
   const [url, setUrl] = useState<string | null>();
 
   useEffect(() => {
     let cancelled = false;
     let created: string | undefined;
-    loadImage(id).then(
+    (thumbnail ? loadThumbnail : loadImage)(id).then(
       (blob) => {
         if (cancelled) return;
         created = blob && URL.createObjectURL(blob);
@@ -20,7 +20,7 @@ export function useImageUrl(id: string) {
       cancelled = true;
       if (created) URL.revokeObjectURL(created);
     };
-  }, [id]);
+  }, [id, thumbnail]);
 
   return url;
 }

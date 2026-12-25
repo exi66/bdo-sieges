@@ -15,10 +15,13 @@ interface MarkerWindowProps {
   board: ReturnType<typeof useBoard>;
   onOpenCard: () => void;
   onClose: () => void;
+  /** Смотрим за автором: что у него открыто во весь экран. */
+  stream?: { image: string | null; stop: () => void };
+  onZoom: (image: string | null) => void;
 }
 
 /** Окно над маркером: его карточка или вид. */
-function MarkerWindow({ marker, kind, board, onOpenCard, onClose }: MarkerWindowProps) {
+function MarkerWindow({ marker, kind, board, onOpenCard, onClose, stream, onZoom }: MarkerWindowProps) {
   const { t } = useTranslation();
 
   return (
@@ -28,8 +31,10 @@ function MarkerWindow({ marker, kind, board, onOpenCard, onClose }: MarkerWindow
       marker={marker}
       label={marker.title || marker.tooltip || t('card.open')}
       onClose={onClose}
+      // Экран двигает автор: своя подвижка под окно увела бы в сторону.
+      autoPan={!stream}
     >
-      {kind === 'editor' ? (
+      {kind === 'editor' && !board.readOnly ? (
         <MarkerEditor
           marker={marker}
           onUpdate={(updates) => board.updateMarker(marker.id, updates)}
@@ -44,9 +49,12 @@ function MarkerWindow({ marker, kind, board, onOpenCard, onClose }: MarkerWindow
         <Suspense>
           <MarkerCard
             marker={marker}
+            readOnly={board.readOnly}
             onUpdate={(updates) => board.updateMarker(marker.id, updates)}
             onAddImages={(ids) => board.addImages(marker.id, ids)}
             onClose={onClose}
+            stream={stream}
+            onZoom={onZoom}
           />
         </Suspense>
       )}
