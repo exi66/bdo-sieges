@@ -51,7 +51,14 @@ const BarriersLayer = import.meta.env.DEV
   ? lazy(() => import('@/components/map/barriers-layer').then((m) => ({ default: m.BarriersLayer })))
   : null;
 
-function SiegeMap({ onHelp }: { onHelp: () => void }) {
+interface SiegeMapProps {
+  onHelp: () => void;
+  /** Окно «Мои карты»; открывается кнопкой в шапке. */
+  isMapsOpen: boolean;
+  onMapsOpenChange: (open: boolean) => void;
+}
+
+function SiegeMap({ onHelp, isMapsOpen, onMapsOpenChange }: SiegeMapProps) {
   const { t } = useTranslation();
   const [map, setMap] = useState<L.Map | null>(null);
   const board = useBoard();
@@ -70,7 +77,6 @@ function SiegeMap({ onHelp }: { onHelp: () => void }) {
   const place = (position: { lat: number; lng: number }) => (snap ? snapToBuildGrid(position) : position);
 
   const [panoramaId, setPanoramaId] = useState<number | null>(null);
-  const [isMapsOpen, setIsMapsOpen] = useState(false);
   const markerPopup = useMarkerPopup(markers);
   const { popup, marker: popupMarker } = markerPopup;
   // Подписи зависят от языка: при его смене `t` меняется, и иконки собираются заново.
@@ -175,7 +181,6 @@ function SiegeMap({ onHelp }: { onHelp: () => void }) {
           onRedo={redo}
           onClear={clearMap}
           onHelp={onHelp}
-          onOpenMaps={() => setIsMapsOpen(true)}
         >
           <LayersMenu visibility={layers} onLayerToggle={setLayerVisible} snap={snap} onSnapToggle={setSnap} />
         </DrawToolbar>
@@ -201,11 +206,11 @@ function SiegeMap({ onHelp }: { onHelp: () => void }) {
         onFile={() => {
           markerPopup.close();
           setTextDraft(null);
-          setIsMapsOpen(false);
+          onMapsOpenChange(false);
         }}
       />
       <PanoramaDialog panorama={panoramas.find((p) => p.id === panoramaId)} onClose={() => setPanoramaId(null)} />
-      <MapsDialog open={isMapsOpen} onOpenChange={setIsMapsOpen} board={board} />
+      <MapsDialog open={isMapsOpen} onOpenChange={onMapsOpenChange} board={board} />
       {board.storageFailed && (
         <Frame className="absolute top-2 left-1/2 z-30 -translate-x-1/2 px-3 py-1 text-xs text-destructive">
           {t('storage_failed')}

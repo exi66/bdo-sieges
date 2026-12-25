@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Trash2 } from 'lucide-react';
+import { FileUp, Trash2 } from 'lucide-react';
 import type { Board } from '@/types/map';
 import type { useBoard } from '@/hooks/use-board';
 import { loadImage } from '@/app/image-store';
@@ -13,6 +13,8 @@ import { Dialog } from '@/components/ui/dialog';
 import { DialogFrame } from '@/components/dialog-frame';
 import { FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { Separator } from '@/components/ui/separator';
+import { cn } from '@/lib/utils';
 
 interface MapsDialogProps {
   open: boolean;
@@ -26,12 +28,25 @@ interface Pending {
   board: Board;
 }
 
+/** Черта с «или» между способами открыть карту. */
+function Or({ label }: { label: string }) {
+  return (
+    <div className="flex items-center gap-3 text-[11px] tracking-[0.14em] text-muted-foreground uppercase">
+      <Separator className="flex-1" />
+      {label}
+      <Separator className="flex-1" />
+    </div>
+  );
+}
+
 function MapsDialog({ open, onOpenChange, board }: MapsDialogProps) {
   const { t } = useTranslation();
   const [code, setCode] = useState('');
   const [pending, setPending] = useState<Pending | null>(null);
   const [error, setError] = useState<'maps.file_error' | 'import_error' | null>(null);
   const [done, setDone] = useState(0);
+  /** Файл несут над зоной окна. */
+  const [over, setOver] = useState(false);
   const [busy, setBusy] = useState<'loading.file' | 'loading.save' | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const latestImport = useRef('');
@@ -139,25 +154,51 @@ function MapsDialog({ open, onOpenChange, board }: MapsDialogProps) {
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-2">
-          <Button size="sm" onClick={() => void saveFile()}>
-            {t('maps.save_file')}
-          </Button>
-          <Button size="sm" variant="outline" onClick={() => fileInput.current?.click()}>
-            {t('maps.open_file')}
-          </Button>
-          <input
-            ref={fileInput}
-            type="file"
-            accept={MAP_FILE_EXTENSION}
-            hidden
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              if (file) void openFile(file);
-              e.target.value = '';
-            }}
-          />
-        </div>
+        <Button size="sm" onClick={() => void saveFile()}>
+          {t('maps.save_file')}
+        </Button>
+
+        <Or label={t('maps.or')} />
+
+        <button
+          type="button"
+          onClick={() => fileInput.current?.click()}
+          onDragOver={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            setOver(true);
+          }}
+          onDragLeave={() => setOver(false)}
+          onDrop={(e) => {
+            // Иначе файл заберёт и карта под окном.
+            e.preventDefault();
+            e.stopPropagation();
+            setOver(false);
+            const file = e.dataTransfer.files[0];
+            if (file) void openFile(file);
+          }}
+          className={cn(
+            'flex w-full cursor-pointer flex-col items-center gap-2 border-2 border-dashed px-4 py-6 text-center transition-colors',
+            over ? 'border-primary bg-primary/10' : 'hover:border-foreground/30 hover:bg-muted/50',
+          )}
+        >
+          <FileUp className="size-7 text-muted-foreground" />
+          <span className="text-sm font-medium">{t('maps.dropzone')}</span>
+          <span className="text-xs text-muted-foreground">{MAP_FILE_EXTENSION}</span>
+        </button>
+        <input
+          ref={fileInput}
+          type="file"
+          accept={MAP_FILE_EXTENSION}
+          hidden
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            if (file) void openFile(file);
+            e.target.value = '';
+          }}
+        />
+
+        <Or label={t('maps.or')} />
 
         <div className="space-y-1">
           <FieldLabel htmlFor="old-code" className="text-muted-foreground">

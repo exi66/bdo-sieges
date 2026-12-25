@@ -145,7 +145,6 @@
     "delete": "Delete map “{{name}}”",
     "delete_confirm": "Delete map “{{name}}”? This cannot be undone.",
     "save_file": "Save to file",
-    "open_file": "Open file",
     "file_error": "Could not read the file",
     "old_code": "Code from the old version",
     "old_code_placeholder": "Paste the code…",
@@ -155,7 +154,9 @@
     "drop_here": "Drop to open the map",
     "replace_title": "Confirmation",
     "replace": "Replace",
-    "replace_text": "Do you really want to replace the map?"
+    "replace_text": "Do you really want to replace the map?",
+    "dropzone": "Drop a map file or click",
+    "or": "or"
   },
   "loading": {
     "maps": "Loading the map…",

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { FolderOpen, Keyboard, Redo2, Trash2, Undo2 } from 'lucide-react';
+import { Keyboard, Redo2, Trash2, Undo2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { MarkerType } from '@/types/map';
 import { STROKE_WIDTHS, TEXT_SIZES } from '@/map/drawings';
@@ -23,7 +23,6 @@ export interface Stamp {
 interface DrawToolbarProps {
   /** Кнопки карты рядом с инструментами: слои и т. п. */
   children: ReactNode;
-  onOpenMaps: () => void;
   tool: DrawTool;
   onTool: (tool: DrawTool) => void;
   color: number;
@@ -44,6 +43,8 @@ interface DrawToolbarProps {
 const TEXT_PREVIEW = [10, 12, 14, 17, 20];
 
 const PANEL = 'pointer-events-auto p-1';
+
+const Sep = () => <span className="mx-1 h-6 w-px bg-border" />;
 
 function DrawToolbar(props: DrawToolbarProps) {
   const { t } = useTranslation();
@@ -71,7 +72,8 @@ function DrawToolbar(props: DrawToolbarProps) {
             </Button>
           </Tip>
         ))}
-        <div className="flex gap-1 border-l pl-1">
+        <Sep />
+        <div className="flex gap-1">
           {actions.map(({ icon: Icon, label, keys, disabled, run }) => (
             <Tip key={label} content={label} keys={keys} side="top">
               <Button size="icon-sm" variant="ghost" aria-label={label} disabled={disabled} onClick={run}>
@@ -80,16 +82,10 @@ function DrawToolbar(props: DrawToolbarProps) {
             </Tip>
           ))}
         </div>
-        <div className="flex gap-1 border-l pl-1">
-          {props.children}
-          <Tip content={t('maps.title')} side="top">
-            <Button size="icon-sm" variant="ghost" aria-label={t('maps.title')} onClick={props.onOpenMaps}>
-              <FolderOpen />
-            </Button>
-          </Tip>
-        </div>
+        <Sep />
+        {props.children}
         {/* На телефоне клавиатуры нет — кнопка ни к чему. */}
-        <div className="flex border-l pl-1 max-sm:hidden pointer-coarse:hidden">
+        <div className="flex max-sm:hidden pointer-coarse:hidden">
           <Tip content={t('hotkeys.title')} keys={['?']} side="top">
             <Button size="icon-sm" variant="ghost" aria-label={t('hotkeys.title')} onClick={props.onHelp}>
               <Keyboard />
