@@ -9,6 +9,9 @@ import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from 
 interface SettingsPanelProps {
   visibility: LayerVisibility;
   onLayerToggle: (id: MapLayerId, visible: boolean) => void;
+  /** Ставить и перетаскивать маркеры по узлам сетки. */
+  snap: boolean;
+  onSnapToggle: (snap: boolean) => void;
   onClear: () => void;
   onOpenImportExport: () => void;
 }
@@ -44,6 +47,8 @@ function SettingsContent({
   idPrefix,
   visibility,
   onLayerToggle,
+  snap,
+  onSnapToggle,
   onClear,
   onOpenImportExport,
 }: SettingsPanelProps & { idPrefix: string }) {
@@ -74,6 +79,12 @@ function SettingsContent({
       <FieldSet className="min-w-32">
         <FieldLegend variant="label">{t('controls')}</FieldLegend>
         <div className="flex flex-col gap-2">
+          <Field orientation="horizontal" className="mb-1">
+            <Checkbox id={`${idPrefix}-snap`} checked={snap} onCheckedChange={(checked) => onSnapToggle(checked)} />
+            <FieldLabel htmlFor={`${idPrefix}-snap`} className="font-normal">
+              {t('snap_to_grid')}
+            </FieldLabel>
+          </Field>
           <Button variant="outline" size="sm" className="w-full" onClick={onClear}>
             {t('clear_all')}
           </Button>

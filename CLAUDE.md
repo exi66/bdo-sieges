@@ -88,10 +88,13 @@ https://exi66.github.io/bdo-sieges/. User docs: `README.md`.
 - Header: the title only, no brand logo (on purpose).
 - Coordinates: game coordinates (`fmt: "kr"`) are the client's world coordinates in cm (x east, y north), no fudge offsets: `gameToPixel`
   (`src/lib/map/coordinates.ts`) puts world (0, 0) at the tile grid's origin. Tiles are built from the game client in
-  `exi66/bdo-map-tiles` (zoom 1–7; `MAX_ZOOM` is 7, `PROJECTION_ZOOM` 8 is only the zoom the projection is defined at).
+  `exi66/bdo-map-tiles` (zoom 1–7 is `TILE_NATIVE_ZOOM`; the map goes to `MAX_ZOOM` 9 by stretching them, `PROJECTION_ZOOM` 8 is only the zoom the projection is defined at).
   Data in `src/data/` must be in the same world coordinates (nodes taken from the game as they are).
   Node polygons come from the game's `.barrier` files: `nodes.py` of `exi66/bdo-map-tiles` writes every barrier to the dev-only
   `src/data/dev/barriers.json` (gitignored; shown by `barriers-layer.tsx` in `pnpm dev`) and `update NODE_ID=BARRIER` copies chosen ones into `nodes.json`.
+- Build grid (`lib/map/build-grid.ts`): the 2 m cell and lines on multiples of 200 cm
+  (`BUILD_GRID_OFFSET` = 0, about ±0.5 m) were fitted from one screenshot in Velia: stake pixels plus NPC positions
+  from `regionclientdata`. Which cells are blocked is unknown.
 - Settings and markers are in `bdo-sieges:<key>`. `src/lib/legacy-storage.ts` copies the unprefixed keys of the
   former Next.js version once. Share codes: `v3.` (markers and drawings), `v2.` (markers only, still written when there are
   no drawings) and the old base64 form must all stay readable.

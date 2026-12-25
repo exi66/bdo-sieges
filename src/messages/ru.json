@@ -14,6 +14,8 @@
   "nodes_regions": "Узлы (регионы)",
   "territories": "Территории",
   "territories_regions": "Территории (регионы)",
+  "grid": "Сетка",
+  "snap_to_grid": "Маркеры по сетке",
   "controls": "Управление",
   "panorams": "Панорамы",
   "clear_all": "Очистить карту",

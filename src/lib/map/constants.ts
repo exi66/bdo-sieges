@@ -2,9 +2,13 @@ import type { LatLngBoundsLiteral, LatLngTuple } from 'leaflet';
 
 /** Зум, в пикселях которого заданы все проекции координат (не предел зума карты). */
 export const PROJECTION_ZOOM = 8;
-/** Предел зума карты: зум 7 — родное разрешение радара клиента, глубже деталей нет. */
-export const MAX_ZOOM = 7;
+/** Родное разрешение радара клиента: глубже деталей нет, тайлы растягиваются. */
+export const TILE_NATIVE_ZOOM = 7;
+/** Предел зума карты. */
+export const MAX_ZOOM = 9;
 export const MIN_ZOOM = 4;
+/** С какого зума видна сетка построек: дальше клетки по 2 м сливаются. */
+export const BUILD_GRID_MIN_ZOOM = 9;
 export const DEFAULT_ZOOM = 4;
 export const DEFAULT_CENTER: LatLngTuple = [-140, 140];
 export const MAX_BOUNDS: LatLngBoundsLiteral = [

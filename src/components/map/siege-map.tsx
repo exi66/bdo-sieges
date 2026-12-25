@@ -12,8 +12,10 @@ import {
   MAX_ZOOM,
   MIN_ZOOM,
   TILE_BOUNDS,
+  TILE_NATIVE_ZOOM,
   TILE_URL,
 } from '@/lib/map/constants';
+import { snapToBuildGrid } from '@/lib/map/build-grid';
 import { createCameraIcon, createCastleIcon, createNodeIcon } from '@/lib/map/icons';
 import { nodeName } from '@/lib/map/names';
 import { useBoard } from '@/hooks/use-board';
@@ -22,6 +24,7 @@ import { useLayerVisibility } from '@/hooks/use-layer-visibility';
 import { useStored } from '@/hooks/use-stored';
 import { NodeMarkersLayer, RegionHighlightLayer } from '@/components/map/node-layers';
 import { UserMarkersLayer } from '@/components/map/user-markers-layer';
+import { BuildGridLayer } from '@/components/map/build-grid-layer';
 import { DrawingLayer } from '@/components/map/drawing-layer';
 import { DrawInput } from '@/components/map/draw-input';
 import { DrawToolbar, type Stamp } from '@/components/map/draw-toolbar';
@@ -62,6 +65,12 @@ function SiegeMap({ onHelp }: { onHelp: () => void }) {
   const [selectedNodeId, setSelectedNodeId] = useStored<number | null>('selected-node', null, {
     schema: selectedNodeSchema,
   });
+
+  const selectedArea = [...nodes, ...siegeNodes].find((node) => node.id === selectedNodeId && node.polygon.length > 2);
+
+  const [snap, setSnap] = useStored('snap-to-grid', true, { schema: z.boolean() });
+  /** Куда встанет маркер, поставленный или перетащенный в эту точку. */
+  const place = (position: { lat: number; lng: number }) => (snap ? snapToBuildGrid(position) : position);
 
   const [panoramaId, setPanoramaId] = useState<number | null>(null);
   const [isImportExportOpen, setIsImportExportOpen] = useState(false);
@@ -140,7 +149,7 @@ function SiegeMap({ onHelp }: { onHelp: () => void }) {
               onDraw={board.addDrawing}
               onErase={board.remove}
               onText={(at, screen) => setTextDraft((draft) => draft ?? { at, screen })}
-              onStamp={(at) => addMarker({ ...stamp, position: { lat: at[0], lng: at[1] }, draggable: true })}
+              onStamp={(at) => addMarker({ ...stamp, position: place({ lat: at[0], lng: at[1] }), draggable: true })}
             />
           )}
           {layers.panoramas && (
@@ -154,10 +163,13 @@ function SiegeMap({ onHelp }: { onHelp: () => void }) {
           )}
           <UserMarkersLayer
             markers={markers}
-            onUpdateMarker={updateMarker}
+            onUpdateMarker={(id, updates) =>
+              updateMarker(id, updates.position ? { ...updates, position: place(updates.position) } : updates)
+            }
             onDeleteMarker={(id) => board.remove({ markers: [id] })}
           />
-          <TileLayer noWrap bounds={TILE_BOUNDS} url={TILE_URL} />
+          {layers.buildGrid && <BuildGridLayer area={selectedArea} />}
+          <TileLayer noWrap bounds={TILE_BOUNDS} url={TILE_URL} maxNativeZoom={TILE_NATIVE_ZOOM} />
         </MapContainer>
       </div>
 
@@ -198,6 +210,8 @@ function SiegeMap({ onHelp }: { onHelp: () => void }) {
       <SettingsPanel
         visibility={layers}
         onLayerToggle={setLayerVisible}
+        snap={snap}
+        onSnapToggle={setSnap}
         onClear={clearMap}
         onOpenImportExport={() => setIsImportExportOpen(true)}
       />
