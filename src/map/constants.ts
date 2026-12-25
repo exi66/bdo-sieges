@@ -33,7 +33,6 @@ export const WORLD_RING: LatLngTuple[] = [
 ];
 
 /** Тайлы собраны из клиента игры (см. README); адрес можно переопределить через VITE_TILE_URL. */
-export const TILE_URL: string =
-  import.meta.env.VITE_TILE_URL || 'https://exi66.github.io/bdo-map-tiles/{z}/{x}_{y}.webp';
+export const TILE_URL: string = import.meta.env.VITE_TILE_URL || 'https://tiles.sieges.bdo.exi.moe/{z}/{x}_{y}.webp';
 
 export const COLOR_COUNT = 40;
