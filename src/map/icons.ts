@@ -5,12 +5,12 @@ import castleMarker from '@/assets/icons/castle-marker.svg';
 import nodeMarker from '@/assets/icons/node-marker.svg';
 
 // Классы пишутся целиком, чтобы Tailwind нашёл их при сканировании исходников.
-const LABEL_CLASS =
-  'absolute -bottom-2.5 left-1/2 transform -translate-x-1/2 translate-y-1/2 text-white text-shadow-md/80 text-xs whitespace-nowrap';
-
-/** Подпись своего маркера: шрифт и подложка как у панели инструментов (FRAME_SURFACE в frame.tsx). */
-const MARKER_LABEL_CLASS =
-  'absolute -bottom-2.5 transform -translate-x-1/2 translate-y-1/2 border bg-popover/90 px-1.5 py-0.5 font-mono text-xs leading-none text-popover-foreground shadow-lg backdrop-blur whitespace-nowrap';
+/** Подпись под значком: шрифт и подложка как у панели инструментов (FRAME_SURFACE в frame.tsx). */
+const PLATE_CLASS =
+  'absolute -bottom-2.5 transform -translate-x-1/2 translate-y-1/2 border px-1.5 py-0.5 font-mono text-xs leading-none text-popover-foreground backdrop-blur whitespace-nowrap';
+const MARKER_LABEL_CLASS = `${PLATE_CLASS} bg-popover/90 shadow-lg`;
+/** У нодов и замков прозрачнее: их много, и они не должны спорить с тем, что поставил игрок. */
+const NODE_LABEL_CLASS = `${PLATE_CLASS} left-1/2 bg-popover/60`;
 
 /* ---------- Иконки узлов ---------- */
 
@@ -24,7 +24,7 @@ function createImageIcon(src: string, label: string) {
     className: 'custom-marker',
     html: `<div class="relative w-full h-full">
       <img src="${src}" alt="${text}" class="w-full h-full" />
-      <div class="${LABEL_CLASS}">${text}</div>
+      <div class="${NODE_LABEL_CLASS}">${text}</div>
     </div>`,
     iconSize: [NODE_ICON_WIDTH, NODE_ICON_HEIGHT],
     iconAnchor: [NODE_ICON_WIDTH / 2, NODE_ICON_HEIGHT],
