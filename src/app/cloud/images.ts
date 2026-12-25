@@ -22,14 +22,30 @@ export const serverName = (recordId: string, imageId: string) => names.get(`${re
 /** Размер миниатюры из схемы сервера (`objects.images.thumbs`). */
 const THUMBNAIL = '240x0';
 
+/** Сервер выдаёт токен файлов минуты на две: берём один на все скриншоты и обновляем заранее. */
+const TOKEN_LIFE = 60_000;
+let token: { user: string; until: number; value: Promise<string> } | null = null;
+
+function fileToken() {
+  const user = pb.authStore.isValid ? pb.authStore.record?.id : undefined;
+  if (!user) return;
+  if (token?.user !== user || Date.now() > token.until) {
+    const value = pb.files.getToken();
+    token = { user, until: Date.now() + TOKEN_LIFE, value };
+    // Неудачный запрос не запоминаем.
+    value.catch(() => (token = null));
+  }
+  return token.value;
+}
+
 async function download(id: string, thumb?: string): Promise<Blob | undefined> {
   const recordId = sources.get(id);
   const filename = recordId && serverName(recordId, id);
   if (!recordId || !filename) return;
   // Закрытой карте нужен токен; по ссылке файлы отдаются и без него.
-  const token = pb.authStore.isValid ? await pb.files.getToken() : undefined;
+  const access = await fileToken();
   const url = pb.files.getURL({ id: recordId, collectionName: 'objects' }, filename, {
-    ...(token && { token }),
+    ...(access && { token: access }),
     ...(thumb && { thumb }),
   });
   const response = await fetch(url);

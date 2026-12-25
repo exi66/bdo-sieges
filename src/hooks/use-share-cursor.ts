@@ -2,12 +2,12 @@ import { useEffect, useEffectEvent, useRef } from 'react';
 import type L from 'leaflet';
 import type { MapPoint } from '@/types/map';
 import type { DrawTool } from '@/types/tools';
-import { sendCursor, type Cursor } from '@/app/cloud/presence';
+import { sendCursor, watchJoins, type Cursor } from '@/app/cloud/presence';
 import { latLngToGame } from '@/map/coordinates';
 import type { LayerVisibility } from '@/hooks/use-layer-visibility';
 
 const INTERVAL = 100;
-/** Чтобы только что открывший ссылку увидел и стоящий на месте курсор, и открытый маркер. */
+/** Пока смотрят: стоящий на месте автор напоминает о себе, иначе зритель сочтёт его ушедшим. */
 const HEARTBEAT = 2000;
 
 interface Doing {
@@ -38,7 +38,7 @@ function viewOf(map: L.Map) {
 export function useShareCursor(map: L.Map | null, mapId: string | undefined, doing: Doing) {
   const position = useRef<ReturnType<typeof toGame> | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  /** Никто не смотрит: шлём только раз в HEARTBEAT, чтобы заметить пришедших. */
+  /** Никто не смотрит: не шлём ничего, о пришедшем сообщит сервер. */
   const alone = useRef(false);
 
   const send = useEffectEvent(() => {
@@ -66,6 +66,12 @@ export function useShareCursor(map: L.Map | null, mapId: string | undefined, doi
   /** Не чаще раза в INTERVAL, и всегда с последним положением. */
   const queue = useEffectEvent(() => {
     if (mapId && !alone.current) timer.current ??= setTimeout(send, INTERVAL);
+  });
+
+  /** Пришедший должен увидеть и стоящий на месте курсор, и открытый маркер. */
+  const joined = useEffectEvent(() => {
+    alone.current = false;
+    queue();
   });
 
   /** Движения внутри окна маркера отправлять незачем. */
@@ -97,8 +103,12 @@ export function useShareCursor(map: L.Map | null, mapId: string | undefined, doi
     // Экран двигают и без мыши над картой: кнопками масштаба, открытым окном.
     map.on('move', queue);
     // И из скрытой вкладки: автор мог как раз переключиться в окно, где смотрят его карту.
-    const heartbeat = setInterval(() => send(), HEARTBEAT);
+    const heartbeat = setInterval(() => {
+      if (!alone.current) send();
+    }, HEARTBEAT);
+    const stopJoins = watchJoins(mapId, () => joined());
     return () => {
+      stopJoins();
       container.removeEventListener('pointermove', move, true);
       container.removeEventListener('pointerleave', leave);
       map.off('move', queue);

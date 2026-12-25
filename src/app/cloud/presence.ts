@@ -32,6 +32,21 @@ export async function sendCursor(mapId: string, cursor: Cursor): Promise<number 
   return z.object({ watchers: z.number() }).safeParse(reply).data?.watchers;
 }
 
+/**
+ * Зовёт `onJoin`, когда к карте подключился зритель, и когда об этом можно было не услышать: в начале и после обрыва
+ * связи.
+ */
+export function watchJoins(mapId: string, onJoin: () => void) {
+  const subscriptions = [
+    pb.realtime.subscribe(`watchers/${mapId}`, onJoin),
+    pb.realtime.subscribe('PB_CONNECT', onJoin),
+  ];
+  void Promise.allSettled(subscriptions).then(onJoin);
+  return () => {
+    for (const subscription of subscriptions) void subscription.then((unsubscribe) => unsubscribe()).catch(() => {});
+  };
+}
+
 export function watchCursors(mapId: string, onCursor: (presence: Presence) => void) {
   const subscription = pb.realtime.subscribe(topic(mapId), (data) => {
     const presence = presenceSchema.safeParse(data).data;

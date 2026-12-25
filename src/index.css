@@ -498,6 +498,10 @@
   color: var(--popover-foreground);
   backdrop-filter: blur(8px);
 }
+/* При закрытии React убирает содержимое сразу, а Leaflet ещё гасит окно: пустую рамку не показываем. */
+.leaflet-popup.marker-popup:has(.leaflet-popup-content:empty) {
+  visibility: hidden;
+}
 .marker-popup .leaflet-popup-content {
   margin: 0;
   max-width: calc(100vw - 1rem);

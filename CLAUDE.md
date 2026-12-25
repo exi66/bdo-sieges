@@ -148,7 +148,7 @@ https://exi66.github.io/bdo-sieges/. User docs: `README.md`.
   - The owner's map also follows its own records (another device): `writer.remote` takes a change unless that object
     has unsent edits. Unsent edits are kept in IndexedDB (`app/outbox.ts`) and rebased on the next open (`map/sync.ts`).
   - A map shared by link is view only and live: `watch.ts` follows the records, `presence.ts` carries the owner's
-    cursor, tool, open marker and typed label (nothing stored). With nobody watching, the owner only sends a
-    heartbeat.
+    cursor, tool, open marker and typed label (nothing stored). With nobody watching, the owner sends nothing;
+    the server tells them on `watchers/<mapId>` when somebody starts to watch.
   - "Follow the author" is a locked stream (`use-follow-author.ts`): the map is `inert` and shows the author's view,
     layers, selected node, marker window and zoomed screenshot from presence; the viewer's own settings are untouched.

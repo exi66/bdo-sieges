@@ -1,13 +1,10 @@
-import { lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { UserMarker } from '@/types/map';
 import type { useBoard } from '@/hooks/use-board';
 import type { MarkerWindowState } from '@/hooks/use-marker-popup';
+import { MarkerCard } from '@/components/map/marker-card';
 import { MarkerEditor } from '@/components/map/marker-editor';
 import { MarkerPopup } from '@/components/map/marker-popup';
-
-// Карточка тянет за собой разбор markdown: грузится, когда её впервые открывают.
-const MarkerCard = lazy(() => import('@/components/map/marker-card').then((m) => ({ default: m.MarkerCard })));
 
 interface MarkerWindowProps {
   marker: UserMarker;
@@ -46,17 +43,15 @@ function MarkerWindow({ marker, kind, board, onOpenCard, onClose, stream, onZoom
           onClose={onClose}
         />
       ) : (
-        <Suspense>
-          <MarkerCard
-            marker={marker}
-            readOnly={board.readOnly}
-            onUpdate={(updates) => board.updateMarker(marker.id, updates)}
-            onAddImages={(ids) => board.addImages(marker.id, ids)}
-            onClose={onClose}
-            stream={stream}
-            onZoom={onZoom}
-          />
-        </Suspense>
+        <MarkerCard
+          marker={marker}
+          readOnly={board.readOnly}
+          onUpdate={(updates) => board.updateMarker(marker.id, updates)}
+          onAddImages={(ids) => board.addImages(marker.id, ids)}
+          onClose={onClose}
+          stream={stream}
+          onZoom={onZoom}
+        />
       )}
     </MarkerPopup>
   );
