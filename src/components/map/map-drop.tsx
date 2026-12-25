@@ -4,15 +4,10 @@ import type { useBoard } from '@/hooks/use-board';
 import { isEmptyBoard } from '@/map/board';
 import { isMapFile, openMapFile } from '@/app/open-map-file';
 import { Loader } from '@/components/loader';
+import { DialogFrame } from '@/components/dialog-frame';
+import { Frame } from '@/components/frame';
 import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import { Dialog, DialogFooter } from '@/components/ui/dialog';
 
 interface MapDropProps {
   board: ReturnType<typeof useBoard>;
@@ -117,29 +112,20 @@ function MapDrop({ board, onFile }: MapDropProps) {
     <>
       {dragging && (
         <div className="pointer-events-none absolute inset-3 z-30 flex items-center justify-center border-2 border-dashed border-primary bg-background/80">
-          <p className="border bg-popover px-4 py-2 text-lg font-medium text-popover-foreground shadow">
-            {t('maps.drop_here')}
-          </p>
+          <Frame className="px-4 py-2 text-lg font-medium">{t('maps.drop_here')}</Frame>
         </div>
       )}
       {reading && <Loader label={t('loading.file')} />}
       {failed && (
-        <p
+        <Frame
           role="alert"
-          className="absolute top-2 left-1/2 z-30 -translate-x-1/2 border bg-popover px-3 py-1 text-xs text-destructive shadow"
+          className="absolute top-2 left-1/2 z-30 -translate-x-1/2 px-3 py-1 text-xs text-destructive"
         >
           {t('maps.file_error')}
-        </p>
+        </Frame>
       )}
       <Dialog open={!!pending} onOpenChange={(open) => !open && setPending(null)}>
-        <DialogContent initialFocus={cancel}>
-          <DialogHeader>
-            <DialogTitle>{t('maps.replace_title')}</DialogTitle>
-            <DialogDescription>
-              {pending &&
-                t('import_found', { markers: pending.board.markers.length, drawings: pending.board.drawings.length })}
-            </DialogDescription>
-          </DialogHeader>
+        <DialogFrame title={t('maps.replace_title')} description={t('maps.replace_text')} initialFocus={cancel}>
           <DialogFooter>
             <Button ref={cancel} variant="ghost" onClick={() => setPending(null)}>
               {t('cancel')}
@@ -156,7 +142,7 @@ function MapDrop({ board, onFile }: MapDropProps) {
             </Button>
             <Button onClick={() => pending && replace(pending)}>{t('maps.replace')}</Button>
           </DialogFooter>
-        </DialogContent>
+        </DialogFrame>
       </Dialog>
     </>
   );

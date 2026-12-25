@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Tip } from '@/components/tip';
+import { FrameBar } from '@/components/frame';
 
 interface MarkerCardProps {
   marker: UserMarker;
@@ -64,7 +65,7 @@ function MarkerCard({ marker, onUpdate, onAddImages, onClose }: MarkerCardProps)
 
   return (
     <div
-      className="flex max-h-[min(30rem,60svh)] flex-col gap-2 p-3"
+      className="flex max-h-[min(30rem,60svh)] flex-col"
       onDragOver={(e) => editing && e.preventDefault()}
       onDrop={(e) => {
         if (!editing) return;
@@ -72,102 +73,102 @@ function MarkerCard({ marker, onUpdate, onAddImages, onClose }: MarkerCardProps)
         void addFiles(imageFiles(e.dataTransfer));
       }}
     >
-      <header className="flex items-start gap-1">
-        {editing ? (
-          <Input
-            aria-label={t('card.title')}
-            placeholder={t('card.title')}
-            value={marker.title ?? ''}
-            maxLength={MAX_TITLE_LENGTH}
-            onChange={(e) => onUpdate({ title: e.target.value })}
-          />
-        ) : (
-          <h2 className="flex min-h-9 min-w-0 flex-1 items-center text-base font-semibold wrap-anywhere">
-            {marker.title}
-          </h2>
-        )}
-        <Tip content={toggleLabel}>
-          <Button variant="ghost" size="icon-sm" aria-label={toggleLabel} onClick={() => setEditing(!editing)}>
-            {editing ? <Eye /> : <Pencil />}
-          </Button>
-        </Tip>
-        <Tip content={t('card.close')}>
-          <Button variant="ghost" size="icon-sm" aria-label={t('card.close')} onClick={onClose}>
-            <X />
-          </Button>
-        </Tip>
-      </header>
-
-      {editing ? (
-        <textarea
-          aria-label={t('card.body')}
-          placeholder={t('card.body')}
-          value={marker.body ?? ''}
-          maxLength={MAX_BODY_LENGTH}
-          onChange={(e) => onUpdate({ body: e.target.value })}
-          className="field-sizing-content max-h-48 min-h-24 w-full shrink-0 resize-none border bg-transparent p-2 outline-none focus-visible:border-ring"
-        />
-      ) : marker.body ? (
-        <div className="markdown min-h-0 overflow-y-auto">
-          <Markdown
-            remarkPlugins={[remarkGfm, remarkBreaks]}
-            // Внешние картинки в чужом файле выдали бы, кто и когда его открыл.
-            disallowedElements={['img']}
-            components={{ a: ({ node: _, ...props }) => <a {...props} target="_blank" rel="noopener noreferrer" /> }}
-          >
-            {marker.body}
-          </Markdown>
-        </div>
-      ) : (
-        !images.length && <p className="text-muted-foreground">{t('card.empty')}</p>
-      )}
-
-      {(images.length > 0 || editing) && (
-        <div className="flex shrink-0 flex-wrap gap-2">
-          {images.map((id, i) => (
-            <CardImage
-              key={id}
-              id={id}
-              label={t('card.screenshot', { n: i + 1 })}
-              onOpen={() => setZoomed(id)}
-              onRemove={editing ? () => onUpdate({ images: images.filter((other) => other !== id) }) : undefined}
+      <FrameBar
+        title={
+          editing ? (
+            <Input
+              aria-label={t('card.title')}
+              placeholder={t('card.title')}
+              value={marker.title ?? ''}
+              maxLength={MAX_TITLE_LENGTH}
+              onChange={(e) => onUpdate({ title: e.target.value })}
             />
-          ))}
-          {editing && free > 0 && (
-            <Tip content={t('card.image_hint')}>
-              <button
-                type="button"
-                aria-label={t('card.add_image')}
-                className="flex size-15 cursor-pointer flex-col items-center justify-center border border-dashed text-muted-foreground hover:text-foreground"
-                onClick={() => fileInput.current?.click()}
-              >
-                <ImagePlus className="size-4" />
-                <span className="text-xs">
-                  {images.length}/{MAX_IMAGES}
-                </span>
-              </button>
-            </Tip>
-          )}
-          <input
-            ref={fileInput}
-            type="file"
-            accept="image/*"
-            multiple
-            hidden
-            onChange={(e) => {
-              void addFiles([...(e.target.files ?? [])]);
-              e.target.value = '';
-            }}
+          ) : (
+            <h2 className="wrap-anywhere whitespace-normal">{marker.title}</h2>
+          )
+        }
+        actions={
+          <Tip content={toggleLabel}>
+            <Button variant="ghost" size="icon-xs" aria-label={toggleLabel} onClick={() => setEditing(!editing)}>
+              {editing ? <Eye /> : <Pencil />}
+            </Button>
+          </Tip>
+        }
+        onClose={onClose}
+      />
+
+      <div className="flex min-h-0 flex-col gap-2 p-3">
+        {editing ? (
+          <textarea
+            aria-label={t('card.body')}
+            placeholder={t('card.body')}
+            value={marker.body ?? ''}
+            maxLength={MAX_BODY_LENGTH}
+            onChange={(e) => onUpdate({ body: e.target.value })}
+            className="field-sizing-content max-h-48 min-h-24 w-full shrink-0 resize-none border bg-transparent p-2 outline-none focus-visible:border-ring"
           />
-        </div>
-      )}
-      {imageError && <p className="text-xs text-destructive">{t('card.image_error')}</p>}
+        ) : marker.body ? (
+          <div className="markdown min-h-0 overflow-y-auto">
+            <Markdown
+              remarkPlugins={[remarkGfm, remarkBreaks]}
+              // Внешние картинки в чужом файле выдали бы, кто и когда его открыл.
+              disallowedElements={['img']}
+              components={{ a: ({ node: _, ...props }) => <a {...props} target="_blank" rel="noopener noreferrer" /> }}
+            >
+              {marker.body}
+            </Markdown>
+          </div>
+        ) : (
+          !images.length && <p className="text-muted-foreground">{t('card.empty')}</p>
+        )}
+
+        {(images.length > 0 || editing) && (
+          <div className="flex shrink-0 flex-wrap gap-2">
+            {images.map((id, i) => (
+              <CardImage
+                key={id}
+                id={id}
+                label={t('card.screenshot', { n: i + 1 })}
+                onOpen={() => setZoomed(id)}
+                onRemove={editing ? () => onUpdate({ images: images.filter((other) => other !== id) }) : undefined}
+              />
+            ))}
+            {editing && free > 0 && (
+              <Tip content={t('card.image_hint')}>
+                <button
+                  type="button"
+                  aria-label={t('card.add_image')}
+                  className="flex size-15 cursor-pointer flex-col items-center justify-center border border-dashed text-muted-foreground hover:text-foreground"
+                  onClick={() => fileInput.current?.click()}
+                >
+                  <ImagePlus className="size-4" />
+                  <span className="text-xs">
+                    {images.length}/{MAX_IMAGES}
+                  </span>
+                </button>
+              </Tip>
+            )}
+            <input
+              ref={fileInput}
+              type="file"
+              accept="image/*"
+              multiple
+              hidden
+              onChange={(e) => {
+                void addFiles([...(e.target.files ?? [])]);
+                e.target.value = '';
+              }}
+            />
+          </div>
+        )}
+        {imageError && <p className="text-xs text-destructive">{t('card.image_error')}</p>}
+      </div>
 
       <Dialog open={zoomed !== null} onOpenChange={(open) => !open && setZoomed(null)}>
         <DialogContent showCloseButton={false} className="w-fit max-w-[95vw] p-2 sm:max-w-[95vw]">
           {/* Над подложкой, а не на картинке: на скриншоте его не разглядеть. */}
           <DialogClose
-            aria-label={t('card.close')}
+            aria-label={t('close')}
             render={<Button variant="secondary" size="icon" className="absolute -top-11 right-0 shadow-md" />}
           >
             <X />

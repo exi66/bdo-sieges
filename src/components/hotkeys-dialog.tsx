@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog } from '@/components/ui/dialog';
+import { DialogFrame } from '@/components/dialog-frame';
 import { Kbd, KbdGroup } from '@/components/ui/kbd';
 import { DRAW_TOOLS } from '@/components/map/draw-tools';
 
@@ -35,13 +36,11 @@ function HotkeysDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>{t('hotkeys.title')}</DialogTitle>
-          <DialogDescription>
-            <Trans i18nKey="hotkeys.reopen" components={{ kbd: <Kbd /> }} />
-          </DialogDescription>
-        </DialogHeader>
+      <DialogFrame
+        title={t('hotkeys.title')}
+        description={<Trans i18nKey="hotkeys.reopen" components={{ kbd: <Kbd /> }} />}
+        className="sm:max-w-2xl"
+      >
         <div className="grid gap-x-10 gap-y-6 sm:grid-cols-2">
           {sections.map(([title, rows]) => (
             <section key={title}>
@@ -63,7 +62,7 @@ function HotkeysDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o
             </section>
           ))}
         </div>
-      </DialogContent>
+      </DialogFrame>
     </Dialog>
   );
 }

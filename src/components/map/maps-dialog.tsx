@@ -9,7 +9,8 @@ import { openMapFile } from '@/app/open-map-file';
 import { decodeShareCode } from '@/map/share-code';
 import { Loader } from '@/components/loader';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog } from '@/components/ui/dialog';
+import { DialogFrame } from '@/components/dialog-frame';
 import { FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 
@@ -92,12 +93,7 @@ function MapsDialog({ open, onOpenChange, board }: MapsDialogProps) {
         onOpenChange(next);
       }}
     >
-      <DialogContent className="max-h-[90svh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>{t('maps.title')}</DialogTitle>
-          <DialogDescription className="sr-only">{t('maps.title')}</DialogDescription>
-        </DialogHeader>
-
+      <DialogFrame title={t('maps.title')}>
         {/* pb-px: нажатая кнопка сдвигается на пиксель, и без запаса появляется прокрутка. */}
         <ul className="flex max-h-48 flex-col gap-1 overflow-y-auto pb-px">
           {board.maps.map((map) => {
@@ -202,7 +198,7 @@ function MapsDialog({ open, onOpenChange, board }: MapsDialogProps) {
           </span>
         )}
         {busy && <Loader label={t(busy)} />}
-      </DialogContent>
+      </DialogFrame>
     </Dialog>
   );
 }

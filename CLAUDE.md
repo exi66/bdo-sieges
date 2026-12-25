@@ -108,13 +108,18 @@ https://exi66.github.io/bdo-sieges/. User docs: `README.md`.
 - Map file (`map/map-file.ts`): `.bdomap` zip of `map.json` and `images/`; `objects` with `kind`, `data`, `title`,
   `body`, `images` in game coordinates, the schema a future backend should keep. Change it only with a new `version`.
 - The marker card (click) and the marker editor (right click) are react-leaflet `Popup`s with shadcn content
-  (`marker-popup.tsx`); React owns whether they are open. Their styles are outside `@layer`, as leaflet.css is.
+  (`marker-popup.tsx`, its content is chosen in `marker-window.tsx`); React owns whether they are open
+  (`use-marker-popup.ts`). Their styles are outside `@layer`, as leaflet.css is.
 - Old share codes (`v3.`, `v2.`, plain base64) are import only and must stay readable.
 - Marker card text is user markdown from untrusted files: no raw HTML, no images.
 - The map wrapper is `isolate`: Leaflet's z-indexes (up to 1000) stay inside it, so panels and dialogs need no
   z-index overrides.
 - Hotkeys go through `useHotkeys` (it skips fields, menus and dialogs). Tool keys are in `draw-tools.ts`; the list the
   user sees is `components/hotkeys-dialog.tsx`. `D` is taken by the theme (`ThemeProvider`).
+- Everything that floats over the map uses `Frame` / `FrameBar` (`components/frame.tsx`): the toolbar, plates and the
+  title bar of the marker windows. Dialogs use `DialogFrame`, not a bare `DialogContent` (the screenshot viewer is the
+  exception: its close button sits above the picture). Do not hand-write a `border bg-popover shadow` box.
+- One busy indicator: `Loader` (`components/loader.tsx`).
 - Hints are `<Tip>` (`components/tip.tsx`, shadcn Tooltip), not the `title` attribute.
 - Inputs inside a menu stop `keydown` (except Escape), otherwise the menu takes the letters for its typeahead.
 - Colours of Leaflet vector layers are CSS classes (`.map-region-*`, `.map-shape`) to follow the theme;

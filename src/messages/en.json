@@ -135,8 +135,7 @@
     "remove_image": "Remove the screenshot",
     "image_error": "Could not add the image",
     "screenshot": "Screenshot {{n}}",
-    "missing_image": "Image not found",
-    "close": "Close"
+    "missing_image": "Image not found"
   },
   "maps": {
     "title": "My maps",
@@ -154,12 +153,16 @@
     "append": "Into this one",
     "imported": "Done!",
     "drop_here": "Drop to open the map",
-    "replace_title": "Replace the current map?",
-    "replace": "Replace"
+    "replace_title": "Confirmation",
+    "replace": "Replace",
+    "replace_text": "Do you really want to replace the map?"
   },
   "loading": {
     "maps": "Loading the map…",
     "file": "Reading the file…",
-    "save": "Saving…"
-  }
+    "save": "Saving…",
+    "panorama": "Loading the panorama…"
+  },
+  "close": "Close",
+  "marker": "Marker"
 }

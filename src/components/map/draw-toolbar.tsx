@@ -4,11 +4,11 @@ import type { ReactNode } from 'react';
 import type { MarkerType } from '@/types/map';
 import { STROKE_WIDTHS, TEXT_SIZES } from '@/map/drawings';
 import { isMarkerType, MARKER_TYPES } from '@/map/markers';
-import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Tip } from '@/components/tip';
+import { Frame } from '@/components/frame';
 import { ColorSelect } from '@/components/map/color-select';
 import { IconSelect } from '@/components/map/icon-select';
 import { DRAW_TOOLS, type DrawTool } from '@/components/map/draw-tools';
@@ -43,7 +43,7 @@ interface DrawToolbarProps {
 /** Кегль «Aa» на кнопках: настоящие размеры (до 32px) в кнопку не помещаются. */
 const TEXT_PREVIEW = [10, 12, 14, 17, 20];
 
-const PANEL = 'pointer-events-auto border bg-popover/90 p-1 text-popover-foreground shadow backdrop-blur';
+const PANEL = 'pointer-events-auto p-1';
 
 function DrawToolbar(props: DrawToolbarProps) {
   const { t } = useTranslation();
@@ -57,7 +57,7 @@ function DrawToolbar(props: DrawToolbarProps) {
 
   return (
     <>
-      <div role="toolbar" aria-label={t('draw.title')} className={cn(PANEL, 'flex flex-wrap items-center gap-1')}>
+      <Frame role="toolbar" aria-label={t('draw.title')} className={`${PANEL} flex flex-wrap items-center gap-1`}>
         {DRAW_TOOLS.map(({ id, icon: Icon, labelKey, hotkey }) => (
           <Tip key={id} content={t(labelKey)} keys={[hotkey]} side="top">
             <Button
@@ -96,10 +96,10 @@ function DrawToolbar(props: DrawToolbarProps) {
             </Button>
           </Tip>
         </div>
-      </div>
+      </Frame>
 
       {drawsShape && (
-        <div className={cn(PANEL, 'flex max-w-full flex-wrap items-center gap-2 p-2')}>
+        <Frame className="pointer-events-auto flex max-w-full flex-wrap items-center gap-2 p-2">
           <ColorSelect color={color} setColor={props.onColor} className="w-68 max-w-full" />
           <div className="flex">
             {STROKE_WIDTHS.map((width, index) => {
@@ -127,11 +127,11 @@ function DrawToolbar(props: DrawToolbarProps) {
               );
             })}
           </div>
-        </div>
+        </Frame>
       )}
 
       {tool === 'marker' && (
-        <div className={cn(PANEL, 'flex w-72 max-w-full flex-col gap-2 p-2')}>
+        <Frame className="pointer-events-auto flex w-72 max-w-full flex-col gap-2 p-2">
           <ToggleGroup
             variant="outline"
             size="sm"
@@ -156,7 +156,7 @@ function DrawToolbar(props: DrawToolbarProps) {
             value={stamp.tooltip}
             onChange={(e) => onStamp({ ...stamp, tooltip: e.target.value })}
           />
-        </div>
+        </Frame>
       )}
     </>
   );

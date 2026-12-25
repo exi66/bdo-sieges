@@ -19,30 +19,25 @@ import { snapToBuildGrid } from '@/map/build-grid';
 import { createCameraIcon, createCastleIcon, createNodeIcon } from '@/map/icons';
 import { nodeName } from '@/map/names';
 import { useBoard } from '@/hooks/use-board';
-import { useHotkeys } from '@/hooks/use-hotkeys';
+import { useDrawTools } from '@/hooks/use-draw-tools';
+import { useMarkerPopup } from '@/hooks/use-marker-popup';
 import { useLayerVisibility } from '@/hooks/use-layer-visibility';
 import { useStored } from '@/hooks/use-stored';
 import { NodeMarkersLayer, RegionHighlightLayer } from '@/components/map/node-layers';
 import { UserMarkersLayer } from '@/components/map/user-markers-layer';
-import { MarkerPopup } from '@/components/map/marker-popup';
-import { MarkerEditor } from '@/components/map/marker-editor';
+import { MarkerWindow } from '@/components/map/marker-window';
+import { Frame } from '@/components/frame';
 import { BuildGridLayer } from '@/components/map/build-grid-layer';
 import { DrawingLayer } from '@/components/map/drawing-layer';
 import { DrawInput } from '@/components/map/draw-input';
-import { DrawToolbar, type Stamp } from '@/components/map/draw-toolbar';
-import { DRAW_TOOLS, type DrawTool } from '@/components/map/draw-tools';
-import { TextEditor, type TextDraft } from '@/components/map/text-editor';
-import { DEFAULT_DRAW_COLOR, DEFAULT_SIZE, STROKE_WIDTHS } from '@/map/drawings';
-import { DEFAULT_COLOR, DEFAULT_ICON } from '@/map/markers';
+import { DrawToolbar } from '@/components/map/draw-toolbar';
+import { TextEditor } from '@/components/map/text-editor';
 import { LayersMenu } from '@/components/map/layers-menu';
 import { ZoomButtons } from '@/components/map/zoom-buttons';
 import { MapsDialog } from '@/components/map/maps-dialog';
 import { MapDrop } from '@/components/map/map-drop';
 import { Loader } from '@/components/loader';
 import { PanoramaDialog } from '@/components/map/panorama-dialog';
-
-// Карточка тянет за собой разбор markdown: грузится, когда её впервые открывают.
-const MarkerCard = lazy(() => import('@/components/map/marker-card').then((m) => ({ default: m.MarkerCard })));
 
 const selectedNodeSchema = z.number().nullable();
 
@@ -61,13 +56,8 @@ function SiegeMap({ onHelp }: { onHelp: () => void }) {
   const [map, setMap] = useState<L.Map | null>(null);
   const board = useBoard();
   const { markers, drawings, addMarker, updateMarker, undo, redo } = board;
-  const [tool, setTool] = useState<DrawTool>('pan');
-  const [drawColor, setDrawColor] = useState<number>(DEFAULT_DRAW_COLOR);
-  const [drawSize, setDrawSize] = useState<number>(DEFAULT_SIZE);
-  const [stamp, setStamp] = useState<Stamp>({ type: 2, color: DEFAULT_COLOR, icon: DEFAULT_ICON, tooltip: '' });
-  const [textDraft, setTextDraft] = useState<TextDraft | null>(null);
-  /** Инструмент, который сейчас перехватывает клики по карте. */
-  const activeTool = tool === 'pan' ? null : tool;
+  const tools = useDrawTools({ undo, redo });
+  const { tool, activeTool, color, size, stamp, textDraft, setTextDraft, selectTool } = tools;
   const [layers, setLayerVisible] = useLayerVisibility();
   const [selectedNodeId, setSelectedNodeId] = useStored<number | null>('selected-node', null, {
     schema: selectedNodeSchema,
@@ -81,13 +71,8 @@ function SiegeMap({ onHelp }: { onHelp: () => void }) {
 
   const [panoramaId, setPanoramaId] = useState<number | null>(null);
   const [isMapsOpen, setIsMapsOpen] = useState(false);
-  /** Открытое окно маркера: карточка (щелчок) или вид (правый щелчок). */
-  const [popup, setPopup] = useState<{ id: number; kind: 'card' | 'editor' } | null>(null);
-  const popupMarker = markers.find((m) => m.id === popup?.id);
-  const closePopup = () => setPopup(null);
-  /** Повторный щелчок тем же способом закрывает окно. */
-  const togglePopup = (id: number, kind: 'card' | 'editor') =>
-    setPopup((open) => (open?.id === id && open.kind === kind ? null : { id, kind }));
+  const markerPopup = useMarkerPopup(markers);
+  const { popup, marker: popupMarker } = markerPopup;
   // Подписи зависят от языка: при его смене `t` меняется, и иконки собираются заново.
   const nodeIcon = useCallback((node: { id: number }) => createNodeIcon(nodeName(t, 'node', node.id)), [t]);
   const castleIcon = useCallback((node: { id: number }) => createCastleIcon(nodeName(t, 'siege', node.id)), [t]);
@@ -97,32 +82,9 @@ function SiegeMap({ onHelp }: { onHelp: () => void }) {
     [setSelectedNodeId],
   );
 
-  const selectTool = (next: DrawTool) => {
-    setTool(next);
-    setTextDraft(null);
-  };
-
   const clearMap = () => {
     if (confirm(t('clear_all_confirm'))) board.clear();
   };
-
-  useHotkeys((e) => {
-    if (e.ctrlKey || e.metaKey) {
-      if (e.code === 'KeyZ' && !e.shiftKey) undo();
-      else if (e.code === 'KeyY' || (e.code === 'KeyZ' && e.shiftKey)) redo();
-      else return false;
-      return true;
-    }
-    if (e.shiftKey) return false;
-
-    const picked = DRAW_TOOLS.find(({ hotkey }) => e.code === `Key${hotkey}`);
-    if (picked) selectTool(picked.id);
-    else if (e.code === 'Escape') selectTool('pan');
-    else if (e.code === 'BracketLeft') setDrawSize((size) => Math.max(0, size - 1));
-    else if (e.code === 'BracketRight') setDrawSize((size) => Math.min(STROKE_WIDTHS.length - 1, size + 1));
-    else return false;
-    return true;
-  });
 
   return (
     <>
@@ -157,8 +119,8 @@ function SiegeMap({ onHelp }: { onHelp: () => void }) {
             <DrawInput
               key={activeTool}
               tool={activeTool}
-              color={drawColor}
-              size={drawSize}
+              color={color}
+              size={size}
               board={board}
               onDraw={board.addDrawing}
               onErase={board.remove}
@@ -178,40 +140,19 @@ function SiegeMap({ onHelp }: { onHelp: () => void }) {
           <UserMarkersLayer
             markers={markers}
             openedId={popup?.id ?? null}
-            onOpenCard={(id) => togglePopup(id, 'card')}
-            onOpenEditor={(id) => togglePopup(id, 'editor')}
+            onOpenCard={(id) => markerPopup.toggle({ id, kind: 'card' })}
+            onOpenEditor={(id) => markerPopup.toggle({ id, kind: 'editor' })}
             onMove={(id, position) => updateMarker(id, { position: place(position) })}
           />
           {layers.buildGrid && <BuildGridLayer area={selectedArea} />}
           {popup && popupMarker && !activeTool && (
-            <MarkerPopup
-              // Свой на каждое окно: Leaflet заново ставит его и подвигает карту.
-              key={`${board.mapId}-${popup.id}-${popup.kind}`}
+            <MarkerWindow
               marker={popupMarker}
-              label={popupMarker.title || popupMarker.tooltip || t('card.open')}
-              onClose={closePopup}
-            >
-              {popup.kind === 'editor' ? (
-                <MarkerEditor
-                  marker={popupMarker}
-                  onUpdate={(updates) => updateMarker(popupMarker.id, updates)}
-                  onDelete={() => {
-                    board.remove({ markers: [popupMarker.id] });
-                    closePopup();
-                  }}
-                  onOpenCard={() => setPopup({ id: popupMarker.id, kind: 'card' })}
-                />
-              ) : (
-                <Suspense>
-                  <MarkerCard
-                    marker={popupMarker}
-                    onUpdate={(updates) => updateMarker(popupMarker.id, updates)}
-                    onAddImages={(ids) => board.addImages(popupMarker.id, ids)}
-                    onClose={closePopup}
-                  />
-                </Suspense>
-              )}
-            </MarkerPopup>
+              kind={popup.kind}
+              board={board}
+              onOpenCard={() => markerPopup.open({ id: popupMarker.id, kind: 'card' })}
+              onClose={markerPopup.close}
+            />
           )}
           <TileLayer noWrap bounds={TILE_BOUNDS} url={TILE_URL} maxNativeZoom={TILE_NATIVE_ZOOM} />
         </MapContainer>
@@ -222,12 +163,12 @@ function SiegeMap({ onHelp }: { onHelp: () => void }) {
         <DrawToolbar
           tool={tool}
           onTool={selectTool}
-          color={drawColor}
-          onColor={setDrawColor}
-          size={drawSize}
-          onSize={setDrawSize}
+          color={color}
+          onColor={tools.setColor}
+          size={size}
+          onSize={tools.setSize}
           stamp={stamp}
-          onStamp={setStamp}
+          onStamp={tools.setStamp}
           canUndo={board.canUndo}
           canRedo={board.canRedo}
           onUndo={undo}
@@ -242,11 +183,11 @@ function SiegeMap({ onHelp }: { onHelp: () => void }) {
       {textDraft && (
         <TextEditor
           draft={textDraft}
-          color={drawColor}
-          size={drawSize}
+          color={color}
+          size={size}
           onCancel={() => setTextDraft(null)}
           onSubmit={(text) => {
-            board.addDrawing({ type: 'text', color: drawColor, size: drawSize, points: [textDraft.at], text });
+            board.addDrawing({ type: 'text', color, size, points: [textDraft.at], text });
             setTextDraft(null);
           }}
         />
@@ -258,7 +199,7 @@ function SiegeMap({ onHelp }: { onHelp: () => void }) {
       <MapDrop
         board={board}
         onFile={() => {
-          closePopup();
+          markerPopup.close();
           setTextDraft(null);
           setIsMapsOpen(false);
         }}
@@ -266,9 +207,9 @@ function SiegeMap({ onHelp }: { onHelp: () => void }) {
       <PanoramaDialog panorama={panoramas.find((p) => p.id === panoramaId)} onClose={() => setPanoramaId(null)} />
       <MapsDialog open={isMapsOpen} onOpenChange={setIsMapsOpen} board={board} />
       {board.storageFailed && (
-        <p className="absolute top-2 left-1/2 z-30 -translate-x-1/2 border bg-popover px-3 py-1 text-xs text-destructive shadow">
+        <Frame className="absolute top-2 left-1/2 z-30 -translate-x-1/2 px-3 py-1 text-xs text-destructive">
           {t('storage_failed')}
-        </p>
+        </Frame>
       )}
     </>
   );
