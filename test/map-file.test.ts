@@ -1,8 +1,8 @@
 import { strToU8, unzipSync, zipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
 import type { Board } from '@/types/map';
-import { gameToLatLng, latLngToGame } from '@/lib/map/coordinates';
-import { packMap, unpackMap } from '@/lib/map/map-file';
+import { gameToLatLng, latLngToGame } from '@/map/coordinates';
+import { packMap, unpackMap } from '@/map/map-file';
 
 const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2, 3]);
 

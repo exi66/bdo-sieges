@@ -2,8 +2,8 @@ import { useMemo } from 'react';
 import { Marker, Polygon, useMap } from 'react-leaflet';
 import type { DivIcon, LatLng, LatLngExpression } from 'leaflet';
 import type { GamePoint, MapNode } from '@/types/map';
-import { gameToPixel } from '@/lib/map/coordinates';
-import { PROJECTION_ZOOM, WORLD_RING } from '@/lib/map/constants';
+import { gameToPixel } from '@/map/coordinates';
+import { PROJECTION_ZOOM, WORLD_RING } from '@/map/constants';
 
 /** Перевод игровых координат в LatLng карты. */
 export function useGameToLatLng() {

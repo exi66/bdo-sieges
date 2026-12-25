@@ -1,6 +1,6 @@
 import L from 'leaflet';
 import type { MarkerType, UserMarker } from '@/types/map';
-import { DEFAULT_ICON, escapeHtml, isMarkerIcon } from '@/lib/map/markers';
+import { DEFAULT_ICON, escapeHtml, isMarkerIcon } from '@/map/markers';
 import castleMarker from '@/assets/icons/castle-marker.svg';
 import nodeMarker from '@/assets/icons/node-marker.svg';
 import cameraMarker from '@/assets/icons/camera-marker.svg';

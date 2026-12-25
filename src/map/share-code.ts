@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import type { Board } from '@/types/map';
-import { drawingsSchema } from '@/lib/map/drawings';
-import { markersSchema } from '@/lib/map/markers';
+import { drawingsSchema } from '@/map/drawings';
+import { markersSchema } from '@/map/markers';
 
 /**
  * Коды обмена прежних версий: теперь только импорт, делятся картой через файл (map-file.ts).

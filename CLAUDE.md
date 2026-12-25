@@ -83,23 +83,29 @@ Check every change with `pnpm lint && pnpm format:check && pnpm typecheck && pnp
 Interactive map for planning Black Desert Online sieges (Leaflet, no backend). Site:
 https://exi66.github.io/bdo-sieges/. User docs: `README.md`.
 
-- Layout: `src/components/map/` (map, layers, drawing toolbar, dialogs), `src/data/` (nodes, territories, panoramas in game
-  coordinates), `src/lib/map/` (coordinates, icons, marker schema, map storage and file format), `public/360/` (panorama images).
+- Layout:
+  - `src/map/` — the map itself, pure logic without React or storage (lint enforces it): coordinates, the board and its
+    history, markers, drawings, build grid, images, Leaflet icons, the `.bdomap` format, old share codes.
+  - `src/app/` — what the app does without React: IndexedDB (`db.ts`, `map-store.ts`, `image-store.ts`), opening a map
+    file, migration of old storage.
+  - `src/components/` — our React components (`map/`: the map, its layers, toolbar, dialogs); `ui/` is shadcn.
+  - `src/hooks/` — every hook of the app. `src/lib/` — only the starter files (`utils`, `i18n`, `storage`, `app`).
+  - `src/data/` (nodes, territories, panoramas in game coordinates), `public/360/` (panorama images).
 - Header: the title only, no brand logo (on purpose).
 - Coordinates: game coordinates (`fmt: "kr"`) are the client's world coordinates in cm (x east, y north), no fudge offsets: `gameToPixel`
-  (`src/lib/map/coordinates.ts`) puts world (0, 0) at the tile grid's origin. Tiles are built from the game client in
+  (`src/map/coordinates.ts`) puts world (0, 0) at the tile grid's origin. Tiles are built from the game client in
   `exi66/bdo-map-tiles` (zoom 1–7 is `TILE_NATIVE_ZOOM`; the map goes to `MAX_ZOOM` 9 by stretching them, `PROJECTION_ZOOM` 8 is only the zoom the projection is defined at).
   Data in `src/data/` must be in the same world coordinates (nodes taken from the game as they are).
   Node polygons come from the game's `.barrier` files: `nodes.py` of `exi66/bdo-map-tiles` writes every barrier to the dev-only
   `src/data/dev/barriers.json` (gitignored; shown by `barriers-layer.tsx` in `pnpm dev`) and `update NODE_ID=BARRIER` copies chosen ones into `nodes.json`.
-- Build grid (`lib/map/build-grid.ts`): the 2 m cell and lines on multiples of 200 cm
+- Build grid (`map/build-grid.ts`): the 2 m cell and lines on multiples of 200 cm
   (`BUILD_GRID_OFFSET` = 0, about ±0.5 m) were fitted from one screenshot in Velia: stake pixels plus NPC positions
   from `regionclientdata`. Which cells are blocked is unknown.
-- Settings are in `bdo-sieges:<key>`; maps and marker screenshots are in IndexedDB `bdo-sieges` (`lib/map/db.ts`).
+- Settings are in `bdo-sieges:<key>`; maps and marker screenshots are in IndexedDB `bdo-sieges` (`app/db.ts`).
   The single map older versions kept in `bdo-sieges:markers`/`drawings` becomes the first map once;
-  `src/lib/legacy-storage.ts` still copies the unprefixed keys of the former Next.js version before that.
+  `src/app/legacy-storage.ts` still copies the unprefixed keys of the former Next.js version before that.
   Images nothing refers to are deleted at page load (not sooner: undo may bring a marker back).
-- Map file (`lib/map/map-file.ts`): `.bdomap` zip of `map.json` and `images/`; `objects` with `kind`, `data`, `title`,
+- Map file (`map/map-file.ts`): `.bdomap` zip of `map.json` and `images/`; `objects` with `kind`, `data`, `title`,
   `body`, `images` in game coordinates, the schema a future backend should keep. Change it only with a new `version`.
 - The marker card (click) and the marker editor (right click) are react-leaflet `Popup`s with shadcn content
   (`marker-popup.tsx`); React owns whether they are open. Their styles are outside `@layer`, as leaflet.css is.
@@ -119,7 +125,7 @@ https://exi66.github.io/bdo-sieges/. User docs: `README.md`.
 - Geoman is a dev-only tool (not in the build): a shape drawn with it prints its game coordinates to the console, for
   new regions in `src/data/`.
 - i18n: ru and en. Names of nodes, siege territories and panoramas are `names.<node|siege|panorama>.<id>` in `src/messages/*.json`
-  (`nodeName()` in `src/lib/map/names.ts`); `src/data` holds no names. Node and panorama names are the game's own, from its
+  (`nodeName()` in `src/map/names.ts`); `src/data` holds no names. Node and panorama names are the game's own, from its
   `languagedata_<lang>.loc` (LOC type 29, key = node id; ru from the RU client, en from the EU client), so a new node needs a
   name in both languages — `test/names.test.ts` checks it. Siege territory names are ours.
 - No HTTP of its own yet, so the starter's `src/lib/api.ts` and ky are not here. The backend being prepared is

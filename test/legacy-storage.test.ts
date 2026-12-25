@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { migrateLegacyStorage } from '@/lib/legacy-storage';
+import { migrateLegacyStorage } from '@/app/legacy-storage';
 
 const memory = (init: Record<string, string>) => {
   const m = new Map(Object.entries(init));

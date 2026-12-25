@@ -1,10 +1,10 @@
 import { z } from 'zod';
 import type { Board } from '@/types/map';
-import { run } from '@/lib/map/db';
-import { storedDrawingsSchema } from '@/lib/map/drawings';
-import { pruneImages } from '@/lib/map/image-store';
-import { createImageId } from '@/lib/map/images';
-import { storedMarkersSchema } from '@/lib/map/markers';
+import { run } from '@/app/db';
+import { storedDrawingsSchema } from '@/map/drawings';
+import { pruneImages } from '@/app/image-store';
+import { createImageId } from '@/map/images';
+import { storedMarkersSchema } from '@/map/markers';
 import { readStored, writeStored } from '@/lib/storage';
 
 export interface SavedMap extends Board {

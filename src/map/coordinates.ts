@@ -1,5 +1,5 @@
 import type { GamePoint } from '@/types/map';
-import { PROJECTION_ZOOM } from '@/lib/map/constants';
+import { PROJECTION_ZOOM } from '@/map/constants';
 
 type Coords = [number, number];
 

@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { FileText, Lock, LockOpen, Trash2, X } from 'lucide-react';
 import type { UserMarker } from '@/types/map';
-import { MARKER_TYPES, isMarkerType } from '@/lib/map/markers';
+import { MARKER_TYPES, isMarkerType } from '@/map/markers';
 import { Input } from '@/components/ui/input';
 import { ButtonGroup } from '@/components/ui/button-group';
 import { Button } from '@/components/ui/button';

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { gameToPixel, pixelToGame } from '@/lib/map/coordinates';
+import { gameToPixel, pixelToGame } from '@/map/coordinates';
 
 describe('coordinates', () => {
   it('puts the world origin where the tile grid has it', () => {

@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next';
 import L from 'leaflet';
 import '@geoman-io/leaflet-geoman-free';
 import '@geoman-io/leaflet-geoman-free/dist/leaflet-geoman.css';
-import { pixelToGame } from '@/lib/map/coordinates';
-import { PROJECTION_ZOOM } from '@/lib/map/constants';
+import { pixelToGame } from '@/map/coordinates';
+import { PROJECTION_ZOOM } from '@/map/constants';
 
 type GeomanLang = Parameters<L.PM.PMMap['setLang']>[0];
 

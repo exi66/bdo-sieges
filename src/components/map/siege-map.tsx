@@ -14,10 +14,10 @@ import {
   TILE_BOUNDS,
   TILE_NATIVE_ZOOM,
   TILE_URL,
-} from '@/lib/map/constants';
-import { snapToBuildGrid } from '@/lib/map/build-grid';
-import { createCameraIcon, createCastleIcon, createNodeIcon } from '@/lib/map/icons';
-import { nodeName } from '@/lib/map/names';
+} from '@/map/constants';
+import { snapToBuildGrid } from '@/map/build-grid';
+import { createCameraIcon, createCastleIcon, createNodeIcon } from '@/map/icons';
+import { nodeName } from '@/map/names';
 import { useBoard } from '@/hooks/use-board';
 import { useHotkeys } from '@/hooks/use-hotkeys';
 import { useLayerVisibility } from '@/hooks/use-layer-visibility';
@@ -32,8 +32,8 @@ import { DrawInput } from '@/components/map/draw-input';
 import { DrawToolbar, type Stamp } from '@/components/map/draw-toolbar';
 import { DRAW_TOOLS, type DrawTool } from '@/components/map/draw-tools';
 import { TextEditor, type TextDraft } from '@/components/map/text-editor';
-import { DEFAULT_DRAW_COLOR, DEFAULT_SIZE, STROKE_WIDTHS } from '@/lib/map/drawings';
-import { DEFAULT_COLOR, DEFAULT_ICON } from '@/lib/map/markers';
+import { DEFAULT_DRAW_COLOR, DEFAULT_SIZE, STROKE_WIDTHS } from '@/map/drawings';
+import { DEFAULT_COLOR, DEFAULT_ICON } from '@/map/markers';
 import { LayersMenu } from '@/components/map/layers-menu';
 import { ZoomButtons } from '@/components/map/zoom-buttons';
 import { MapsDialog } from '@/components/map/maps-dialog';

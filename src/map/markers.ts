@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { MarkerType, UserMarker } from '@/types/map';
-import { COLOR_COUNT } from '@/lib/map/constants';
+import { COLOR_COUNT } from '@/map/constants';
 
 export const MARKER_TYPES = [
   { type: 0, langKey: 'tool_fortress' },

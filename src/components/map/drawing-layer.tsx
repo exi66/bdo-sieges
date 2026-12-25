@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { Circle, Marker, Polyline, Rectangle, useMap, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
 import type { Drawing } from '@/types/map';
-import { arrowHead, strokeWidth, TEXT_SIZES } from '@/lib/map/drawings';
-import { escapeHtml } from '@/lib/map/markers';
+import { arrowHead, strokeWidth, TEXT_SIZES } from '@/map/drawings';
+import { escapeHtml } from '@/map/markers';
 
 /** Нарисованные фигуры. Они не интерактивны: ластик сам ищет, что под курсором. */
 function DrawingLayer({ drawings }: { drawings: Drawing[] }) {

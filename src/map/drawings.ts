@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { Drawing, MapPoint } from '@/types/map';
-import { COLOR_COUNT } from '@/lib/map/constants';
+import { COLOR_COUNT } from '@/map/constants';
 
 /** Толщина линии и кегль текста в экранных пикселях: не меняются с зумом. */
 export const STROKE_WIDTHS = [2, 4, 6, 10, 14] as const;

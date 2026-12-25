@@ -1,5 +1,5 @@
 import type { Board } from '@/types/map';
-import { createId } from '@/lib/map/markers';
+import { createId } from '@/map/markers';
 
 export const EMPTY_BOARD: Board = { markers: [], drawings: [] };
 

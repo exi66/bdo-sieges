@@ -1,5 +1,5 @@
-import { saveImage } from '@/lib/map/image-store';
-import { MAP_FILE_EXTENSION, unpackMap, type OpenedMap } from '@/lib/map/map-file';
+import { saveImage } from '@/app/image-store';
+import { MAP_FILE_EXTENSION, unpackMap, type OpenedMap } from '@/map/map-file';
 
 export const isMapFile = (file: File) => file.name.toLowerCase().endsWith(MAP_FILE_EXTENSION);
 

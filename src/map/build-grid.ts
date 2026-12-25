@@ -1,6 +1,6 @@
 import type { GamePoint } from '@/types/map';
-import { PROJECTION_ZOOM } from '@/lib/map/constants';
-import { gameToPixel, pixelToGame } from '@/lib/map/coordinates';
+import { PROJECTION_ZOOM } from '@/map/constants';
+import { gameToPixel, pixelToGame } from '@/map/coordinates';
 
 /** Сторона клетки сетки построек в игровых единицах (2 м) — измерено по скриншоту сетки и координатам NPC. */
 export const BUILD_CELL = 200;

@@ -1,10 +1,10 @@
 import { strFromU8, strToU8, unzipSync, zipSync, type Zippable } from 'fflate';
 import { z } from 'zod';
 import type { Board, Drawing, UserMarker } from '@/types/map';
-import { gameToLatLng, latLngToGame } from '@/lib/map/coordinates';
-import { drawingsSchema, roundPoint } from '@/lib/map/drawings';
-import { MAX_BODY_LENGTH, MAX_IMAGES, MAX_TITLE_LENGTH, createId, markersSchema } from '@/lib/map/markers';
-import { IMAGE_TYPES, MAX_IMAGE_BYTES, createImageId, imageType } from '@/lib/map/images';
+import { gameToLatLng, latLngToGame } from '@/map/coordinates';
+import { drawingsSchema, roundPoint } from '@/map/drawings';
+import { MAX_BODY_LENGTH, MAX_IMAGES, MAX_TITLE_LENGTH, createId, markersSchema } from '@/map/markers';
+import { IMAGE_TYPES, MAX_IMAGE_BYTES, createImageId, imageType } from '@/map/images';
 
 /**
  * Файл карты `.bdomap` — zip: `map.json` и картинки в `images/`.

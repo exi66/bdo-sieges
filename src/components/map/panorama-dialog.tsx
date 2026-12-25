@@ -2,7 +2,7 @@ import { lazy, Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Loader2 } from 'lucide-react';
 import type { PanoramaNode } from '@/types/map';
-import { nodeName } from '@/lib/map/names';
+import { nodeName } from '@/map/names';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 
 // Просмотрщик нужен только при открытии панорамы.

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { loadImage } from '@/lib/map/image-store';
+import { loadImage } from '@/app/image-store';
 
 /** Адрес скриншота из хранилища: `undefined`, пока читается, `null`, если его там нет. */
 export function useImageUrl(id: string) {

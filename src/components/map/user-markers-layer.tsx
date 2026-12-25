@@ -1,6 +1,6 @@
 import { Marker, Tooltip } from 'react-leaflet';
 import type { UserMarker } from '@/types/map';
-import { getMarkerIcon } from '@/lib/map/icons';
+import { getMarkerIcon } from '@/map/icons';
 
 interface UserMarkersLayerProps {
   markers: UserMarker[];

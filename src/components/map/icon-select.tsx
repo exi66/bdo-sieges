@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
-import { MARKER_ICONS } from '@/lib/map/markers';
+import { MARKER_ICONS } from '@/map/markers';
 
 interface IconSelectProps {
   icon: string | null;

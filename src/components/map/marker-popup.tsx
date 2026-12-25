@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'rea
 import { Popup, useMapEvents } from 'react-leaflet';
 import type L from 'leaflet';
 import type { UserMarker } from '@/types/map';
-import { markerPopupOffset } from '@/lib/map/icons';
+import { markerPopupOffset } from '@/map/icons';
 
 /** Ширина окна; на узком экране его ограничивает CSS. */
 const WIDTH = 320;

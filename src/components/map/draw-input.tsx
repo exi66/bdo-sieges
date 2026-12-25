@@ -3,7 +3,7 @@ import { useMap } from 'react-leaflet';
 import L from 'leaflet';
 import type { Board, MapPoint } from '@/types/map';
 import type { NewDrawing } from '@/hooks/use-board';
-import { hitDrawing, roundPoint, type Pixel } from '@/lib/map/drawings';
+import { hitDrawing, roundPoint, type Pixel } from '@/map/drawings';
 import { DrawingLayer } from '@/components/map/drawing-layer';
 import type { DrawTool } from '@/components/map/draw-tools';
 

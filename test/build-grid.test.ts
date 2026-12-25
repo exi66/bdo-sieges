@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { BUILD_CELL, buildGridLines, snapToBuildGrid } from '@/lib/map/build-grid';
-import { PROJECTION_ZOOM } from '@/lib/map/constants';
-import { pixelToGame } from '@/lib/map/coordinates';
+import { BUILD_CELL, buildGridLines, snapToBuildGrid } from '@/map/build-grid';
+import { PROJECTION_ZOOM } from '@/map/constants';
+import { pixelToGame } from '@/map/coordinates';
 
 describe('build grid', () => {
   it('puts lines on multiples of the cell in world coordinates', () => {

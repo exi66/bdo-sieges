@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Board, Drawing, UserMarker } from '@/types/map';
-import { EMPTY_BOARD, isEmptyBoard, mergeBoards } from '@/lib/map/board';
-import { commit, createHistory, redo, undo, type History } from '@/lib/map/history';
-import { MAX_IMAGES, createId } from '@/lib/map/markers';
-import { loadMaps, newMap, rememberCurrentMap, removeMap, saveMap, type SavedMap } from '@/lib/map/map-store';
+import { EMPTY_BOARD, isEmptyBoard, mergeBoards } from '@/map/board';
+import { commit, createHistory, redo, undo, type History } from '@/map/history';
+import { MAX_IMAGES, createId } from '@/map/markers';
+import { loadMaps, newMap, rememberCurrentMap, removeMap, saveMap, type SavedMap } from '@/app/map-store';
 
 export type NewMarker = Omit<UserMarker, 'id'>;
 export type NewDrawing = Omit<Drawing, 'id'>;

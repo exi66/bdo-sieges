@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import App from './App';
 import { ThemeProvider } from '@/components/theme-provider';
 import { TooltipProvider } from '@/components/ui/tooltip';
-import { migrateLegacyStorage } from '@/lib/legacy-storage';
+import { migrateLegacyStorage } from '@/app/legacy-storage';
 import '@/lib/i18n';
 import './index.css';
 

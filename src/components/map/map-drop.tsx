@@ -1,8 +1,8 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { useBoard } from '@/hooks/use-board';
-import { isEmptyBoard } from '@/lib/map/board';
-import { isMapFile, openMapFile } from '@/lib/map/open-map-file';
+import { isEmptyBoard } from '@/map/board';
+import { isMapFile, openMapFile } from '@/app/open-map-file';
 import { Loader } from '@/components/loader';
 import { Button } from '@/components/ui/button';
 import {

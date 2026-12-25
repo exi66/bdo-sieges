@@ -2,9 +2,9 @@ import { useEffect } from 'react';
 import { useMap } from 'react-leaflet';
 import L from 'leaflet';
 import type { MapNode } from '@/types/map';
-import { buildGridLines } from '@/lib/map/build-grid';
-import { BUILD_GRID_MIN_ZOOM, MAX_ZOOM, PROJECTION_ZOOM, TILE_BOUNDS } from '@/lib/map/constants';
-import { gameToPixel } from '@/lib/map/coordinates';
+import { buildGridLines } from '@/map/build-grid';
+import { BUILD_GRID_MIN_ZOOM, MAX_ZOOM, PROJECTION_ZOOM, TILE_BOUNDS } from '@/map/constants';
+import { gameToPixel } from '@/map/coordinates';
 
 function drawTile(canvas: HTMLCanvasElement, coords: L.Coords, size: number, ring?: [number, number][]) {
   const ratio = window.devicePixelRatio || 1;

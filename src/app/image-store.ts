@@ -1,4 +1,4 @@
-import { run } from '@/lib/map/db';
+import { run } from '@/app/db';
 
 /** Скриншоты маркеров лежат отдельно от карт: карта переписывается при каждой правке, картинки — нет. */
 interface Stored {

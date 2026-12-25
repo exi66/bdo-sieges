@@ -15,5 +15,23 @@
         "varsIgnorePattern": "^_"
       }
     ]
-  }
+  },
+  "overrides": [
+    {
+      "files": ["src/map/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["react", "react-*", "@/app/*", "@/components/*", "@/hooks/*"],
+                "message": "src/map is pure logic: no React, storage or UI."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
 }

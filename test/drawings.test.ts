@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { mergeBoards } from '@/lib/map/board';
-import { hitDrawing } from '@/lib/map/drawings';
-import { commit, createHistory, redo, undo } from '@/lib/map/history';
+import { mergeBoards } from '@/map/board';
+import { hitDrawing } from '@/map/drawings';
+import { commit, createHistory, redo, undo } from '@/map/history';
 import type { Drawing, MapPoint } from '@/types/map';
 
 const project = ([x, y]: MapPoint) => ({ x, y });

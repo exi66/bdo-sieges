@@ -1,7 +1,7 @@
 import { Check } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
-import { MARKER_COLORS } from '@/lib/map/markers';
+import { MARKER_COLORS } from '@/map/markers';
 
 interface ColorSelectProps {
   color: number | null;
