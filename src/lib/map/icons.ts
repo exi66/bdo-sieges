@@ -84,8 +84,39 @@ const MARKER_SHAPES: Record<MarkerType, MarkerShape> = {
   },
 };
 
+/** Просвет между значком и обводкой выделения и толщина самой обводки, в единицах viewBox. */
+const OUTLINE_GAP = 3;
+const OUTLINE_WIDTH = 2.5;
+
+/**
+ * Обводка выделенного маркера с отступом: толстый контур той же фигуры, из которого маской вырезано всё
+ * ближе OUTLINE_GAP, поэтому в просвете видна карта. Leaflet поднимает позиционированные svg (z-index 200), так
+ * что значок маркера позиционировать нельзя: он закроет картинку в центре. У обводки центр пустой.
+ */
+function selectionOutline(type: number, { width, height, shape }: MarkerShape) {
+  const id = `marker-gap-${type}`;
+  const outline = (attrs: string) => shape.replace(SHAPE_ATTRS, `stroke-linejoin="round" ${attrs}`);
+  const area = `x="-20" y="-20" width="${width + 40}" height="${height + 40}"`;
+  return `<svg viewBox="0 0 ${width} ${height}" class="absolute inset-0 overflow-visible">
+    <mask id="${id}" maskUnits="userSpaceOnUse" ${area}>
+      <rect ${area} fill="white"/>
+      ${outline(`fill="black" stroke="black" stroke-width="${OUTLINE_GAP * 2}"`)}
+    </mask>
+    <g mask="url(#${id})" class="stroke-foreground fill-none">
+      ${outline(`stroke-width="${(OUTLINE_GAP + OUTLINE_WIDTH) * 2}"`)}
+    </g>
+  </svg>`;
+}
+
+/** Куда ставить окно над маркером: по центру значка, чуть выше его верха. */
+export function markerPopupOffset(type: MarkerType): [number, number] {
+  const { width, scale, anchor } = MARKER_SHAPES[type];
+  return [(width / 2 - anchor[0]) * scale, 2 - anchor[1] * scale];
+}
+
 function buildMarkerIcon(marker: UserMarker, isActive: boolean) {
-  const { width, height, scale, shape, iconClass, labelClass, anchor } = MARKER_SHAPES[marker.type] ?? MARKER_SHAPES[2];
+  const markerShape = MARKER_SHAPES[marker.type] ?? MARKER_SHAPES[2];
+  const { width, height, scale, shape, iconClass, labelClass, anchor } = markerShape;
 
   // Данные проверяются при загрузке, но HTML собирается строкой,
   // поэтому здесь повторно не доверяем ничему, что пришло извне.
@@ -95,8 +126,9 @@ function buildMarkerIcon(marker: UserMarker, isActive: boolean) {
   return L.divIcon({
     className: 'custom-marker',
     html: `<div class="relative w-full h-full">
-      <div class="relative w-full h-full ${colorClass} group" data-active="${isActive}">
-        <svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg" class="group-data-active:stroke-foreground group-data-active:stroke-4 stroke-background/80 stroke-1">${shape}</svg>
+      <div class="relative w-full h-full ${colorClass}">
+        ${isActive ? selectionOutline(marker.type, markerShape) : ''}
+        <svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg" class="stroke-background/80 stroke-1">${shape}</svg>
         <i class="absolute h-3.5 aspect-square bg-center bg-no-repeat ${iconClass} ${icon}"></i>
       </div>
       <div class="${labelClass}">${escapeHtml(marker.tooltip)}</div>

@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { Keyboard, Redo2, Trash2, Undo2 } from 'lucide-react';
+import { FolderOpen, Keyboard, Redo2, Trash2, Undo2 } from 'lucide-react';
+import type { ReactNode } from 'react';
 import type { MarkerType } from '@/types/map';
 import { STROKE_WIDTHS, TEXT_SIZES } from '@/lib/map/drawings';
 import { isMarkerType, MARKER_TYPES } from '@/lib/map/markers';
@@ -20,6 +21,9 @@ export interface Stamp {
 }
 
 interface DrawToolbarProps {
+  /** Кнопки карты рядом с инструментами: слои и т. п. */
+  children: ReactNode;
+  onOpenMaps: () => void;
   tool: DrawTool;
   onTool: (tool: DrawTool) => void;
   color: number;
@@ -75,6 +79,14 @@ function DrawToolbar(props: DrawToolbarProps) {
               </Button>
             </Tip>
           ))}
+        </div>
+        <div className="flex gap-1 border-l pl-1">
+          {props.children}
+          <Tip content={t('maps.title')} side="top">
+            <Button size="icon-sm" variant="ghost" aria-label={t('maps.title')} onClick={props.onOpenMaps}>
+              <FolderOpen />
+            </Button>
+          </Tip>
         </div>
         {/* На телефоне клавиатуры нет — кнопка ни к чему. */}
         <div className="flex border-l pl-1 max-sm:hidden pointer-coarse:hidden">

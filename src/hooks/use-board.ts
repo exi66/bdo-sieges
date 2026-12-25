@@ -1,48 +1,104 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Board, Drawing, UserMarker } from '@/types/map';
 import { EMPTY_BOARD, isEmptyBoard, mergeBoards } from '@/lib/map/board';
-import { storedDrawingsSchema } from '@/lib/map/drawings';
-import { commit, createHistory, redo, undo } from '@/lib/map/history';
-import { createId, storedMarkersSchema } from '@/lib/map/markers';
-import { readStored, writeStored } from '@/lib/storage';
+import { commit, createHistory, redo, undo, type History } from '@/lib/map/history';
+import { MAX_IMAGES, createId } from '@/lib/map/markers';
+import { loadMaps, newMap, rememberCurrentMap, removeMap, saveMap, type SavedMap } from '@/lib/map/map-store';
 
 export type NewMarker = Omit<UserMarker, 'id'>;
 export type NewDrawing = Omit<Drawing, 'id'>;
 
-const load = (): Board => ({
-  markers: readStored('markers', storedMarkersSchema) ?? [],
-  drawings: readStored('drawings', storedDrawingsSchema) ?? [],
+interface Current {
+  id: string;
+  title: string;
+  created: number;
+  history: History<Board>;
+}
+
+const open = ({ id, title, created, markers, drawings }: SavedMap): Current => ({
+  id,
+  title,
+  created,
+  history: createHistory({ markers, drawings }),
 });
 
-/** Маркеры и рисунки пользователя: сохранение в localStorage и общая история отмены. */
+/** Карты пользователя в IndexedDB: открытая карта с историей отмены и список остальных. */
 export function useBoard() {
-  const [history, setHistory] = useState(() => createHistory(load()));
-  const board = history.present;
-  const untouched = useRef<Board | null>(board);
+  const [maps, setMaps] = useState<SavedMap[]>([]);
+  /** `null`, пока карты читаются: правки до этого не принимаются. */
+  const [current, setCurrent] = useState<Current | null>(null);
+  const [storageFailed, setStorageFailed] = useState(false);
+  const board = current?.history.present ?? EMPTY_BOARD;
+  /** Что уже лежит в хранилище: открытую, но не тронутую карту не переписываем. */
+  const saved = useRef<{ board: Board; title: string } | null>(null);
+
+  const show = useCallback((map: SavedMap) => {
+    const next = open(map);
+    saved.current = { board: next.history.present, title: next.title };
+    setCurrent(next);
+    rememberCurrentMap(map.id);
+  }, []);
 
   useEffect(() => {
-    // Пока ничего не менялось, хранилище не переписываем.
-    if (board === untouched.current) return;
-    untouched.current = null;
-    writeStored('markers', board.markers);
-    writeStored('drawings', board.drawings);
-  }, [board]);
+    loadMaps().then(
+      (loaded) => {
+        setMaps(loaded.maps);
+        show(loaded.current);
+      },
+      () => {
+        // Хранилище недоступно: работаем в памяти.
+        setStorageFailed(true);
+        const map = newMap();
+        setMaps([map]);
+        show(map);
+      },
+    );
+  }, [show]);
 
+  useEffect(() => {
+    if (!current) return;
+    const { id, title, created, history } = current;
+    if (saved.current?.board === history.present && saved.current.title === title) return;
+    saved.current = { board: history.present, title };
+    const map = { id, title, created, ...history.present };
+    setMaps((list) => list.map((m) => (m.id === id ? map : m)));
+    saveMap(map).catch(() => setStorageFailed(true));
+  }, [current]);
+
+  const setHistory = useCallback(
+    (update: (h: History<Board>) => History<Board>) =>
+      setCurrent((c) => {
+        if (!c) return c;
+        const history = update(c.history);
+        return history === c.history ? c : { ...c, history };
+      }),
+    [],
+  );
   const change = useCallback(
     (update: (b: Board) => Board, mergeKey?: string) => setHistory((h) => commit(h, update(h.present), mergeKey)),
-    [],
+    [setHistory],
   );
 
   const actions = useMemo(
     () => ({
       addMarker: (marker: NewMarker) =>
         change((b) => ({ ...b, markers: [...b.markers, { ...marker, id: createId(b.markers) }] })),
-      updateMarker: (id: number, updates: Partial<NewMarker>) =>
+      updateMarker: (id: number, updates: Partial<NewMarker>) => {
+        // Набор текста — один шаг отмены, а не по шагу на букву.
+        const typed = (['tooltip', 'title', 'body'] as const).find((key) => key in updates);
         change(
           (b) => ({ ...b, markers: b.markers.map((m) => (m.id === id ? { ...m, ...updates } : m)) }),
-          // Набор подписи — один шаг отмены, а не по шагу на букву.
-          'tooltip' in updates ? `tooltip-${id}` : undefined,
-        ),
+          typed && `${typed}-${id}`,
+        );
+      },
+      /** Картинки добавляются по готовности, поэтому к текущему списку, а не к тому, что видел вызвавший. */
+      addImages: (id: number, images: string[]) =>
+        change((b) => ({
+          ...b,
+          markers: b.markers.map((m) =>
+            m.id === id ? { ...m, images: [...(m.images ?? []), ...images].slice(0, MAX_IMAGES) } : m,
+          ),
+        })),
       addDrawing: (drawing: NewDrawing) =>
         change((b) => ({ ...b, drawings: [...b.drawings, { ...drawing, id: createId(b.drawings) }] })),
       /** Удаляет маркеры и фигуры; всё стёртое одним жестом (`mergeKey`) отменяется разом. */
@@ -58,9 +114,44 @@ export function useBoard() {
       clear: () => change((b) => (isEmptyBoard(b) ? b : EMPTY_BOARD)),
       undo: () => setHistory(undo),
       redo: () => setHistory(redo),
+      renameMap: (title: string) => setCurrent((c) => c && { ...c, title }),
     }),
-    [change],
+    [change, setHistory],
   );
 
-  return { ...board, ...actions, canUndo: history.past.length > 0, canRedo: history.future.length > 0 };
+  const createMap = (title?: string, content?: Board) => {
+    const map = newMap(title, content);
+    setMaps((list) => [...list, map]);
+    show(map);
+    saveMap(map).catch(() => setStorageFailed(true));
+  };
+
+  const openMap = (id: string) => {
+    const map = maps.find((m) => m.id === id);
+    if (map && map.id !== current?.id) show(map);
+  };
+
+  const deleteMap = (id: string) => {
+    const rest = maps.filter((m) => m.id !== id);
+    setMaps(rest);
+    removeMap(id).catch(() => setStorageFailed(true));
+    if (id !== current?.id) return;
+    // Без открытой карты работать не с чем: вместо последней заводим пустую.
+    if (rest.length) show(rest[0]);
+    else createMap();
+  };
+
+  return {
+    ...board,
+    ...actions,
+    mapId: current?.id ?? null,
+    title: current?.title ?? '',
+    maps,
+    createMap,
+    openMap,
+    deleteMap,
+    storageFailed,
+    canUndo: !!current && current.history.past.length > 0,
+    canRedo: !!current && current.history.future.length > 0,
+  };
 }

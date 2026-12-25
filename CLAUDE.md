@@ -84,7 +84,7 @@ Interactive map for planning Black Desert Online sieges (Leaflet, no backend). S
 https://exi66.github.io/bdo-sieges/. User docs: `README.md`.
 
 - Layout: `src/components/map/` (map, layers, drawing toolbar, dialogs), `src/data/` (nodes, territories, panoramas in game
-  coordinates), `src/lib/map/` (coordinates, icons, marker schema, share codes), `public/360/` (panorama images).
+  coordinates), `src/lib/map/` (coordinates, icons, marker schema, map storage and file format), `public/360/` (panorama images).
 - Header: the title only, no brand logo (on purpose).
 - Coordinates: game coordinates (`fmt: "kr"`) are the client's world coordinates in cm (x east, y north), no fudge offsets: `gameToPixel`
   (`src/lib/map/coordinates.ts`) puts world (0, 0) at the tile grid's origin. Tiles are built from the game client in
@@ -95,9 +95,16 @@ https://exi66.github.io/bdo-sieges/. User docs: `README.md`.
 - Build grid (`lib/map/build-grid.ts`): the 2 m cell and lines on multiples of 200 cm
   (`BUILD_GRID_OFFSET` = 0, about ±0.5 m) were fitted from one screenshot in Velia: stake pixels plus NPC positions
   from `regionclientdata`. Which cells are blocked is unknown.
-- Settings and markers are in `bdo-sieges:<key>`. `src/lib/legacy-storage.ts` copies the unprefixed keys of the
-  former Next.js version once. Share codes: `v3.` (markers and drawings), `v2.` (markers only, still written when there are
-  no drawings) and the old base64 form must all stay readable.
+- Settings are in `bdo-sieges:<key>`; maps and marker screenshots are in IndexedDB `bdo-sieges` (`lib/map/db.ts`).
+  The single map older versions kept in `bdo-sieges:markers`/`drawings` becomes the first map once;
+  `src/lib/legacy-storage.ts` still copies the unprefixed keys of the former Next.js version before that.
+  Images nothing refers to are deleted at page load (not sooner: undo may bring a marker back).
+- Map file (`lib/map/map-file.ts`): `.bdomap` zip of `map.json` and `images/`; `objects` with `kind`, `data`, `title`,
+  `body`, `images` in game coordinates, the schema a future backend should keep. Change it only with a new `version`.
+- The marker card (click) and the marker editor (right click) are react-leaflet `Popup`s with shadcn content
+  (`marker-popup.tsx`); React owns whether they are open. Their styles are outside `@layer`, as leaflet.css is.
+- Old share codes (`v3.`, `v2.`, plain base64) are import only and must stay readable.
+- Marker card text is user markdown from untrusted files: no raw HTML, no images.
 - The map wrapper is `isolate`: Leaflet's z-indexes (up to 1000) stay inside it, so panels and dialogs need no
   z-index overrides.
 - Hotkeys go through `useHotkeys` (it skips fields, menus and dialogs). Tool keys are in `draw-tools.ts`; the list the
@@ -115,4 +122,5 @@ https://exi66.github.io/bdo-sieges/. User docs: `README.md`.
   (`nodeName()` in `src/lib/map/names.ts`); `src/data` holds no names. Node and panorama names are the game's own, from its
   `languagedata_<lang>.loc` (LOC type 29, key = node id; ru from the RU client, en from the EU client), so a new node needs a
   name in both languages — `test/names.test.ts` checks it. Siege territory names are ours.
-- No HTTP of its own, so the starter's `src/lib/api.ts` and ky are not here.
+- No HTTP of its own yet, so the starter's `src/lib/api.ts` and ky are not here. The backend being prepared is
+  `exi66/bdo-sieges-api` (PocketBase); the site does not talk to it.

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { markersSchema, storedMarkersSchema } from '@/lib/map/markers';
-import { decodeShareCode, encodeShareCode } from '@/lib/map/share-code';
+import { decodeShareCode } from '@/lib/map/share-code';
+import { encodeShareCode } from './encode-share-code';
 import type { Drawing, UserMarker } from '@/types/map';
 
 const marker: UserMarker = {

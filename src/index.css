@@ -293,6 +293,57 @@
     top: 4px;
   }
 
+  /* Текст карточки маркера (markdown): Tailwind сбрасывает отступы и маркеры списков. */
+  .markdown {
+    overflow-wrap: anywhere;
+  }
+  .markdown > * + * {
+    margin-top: 0.6em;
+  }
+  .markdown :is(h1, h2, h3, h4) {
+    font-weight: 700;
+  }
+  .markdown h1 {
+    font-size: 1.25em;
+  }
+  .markdown h2 {
+    font-size: 1.15em;
+  }
+  .markdown ul {
+    list-style: disc;
+    padding-left: 1.25em;
+  }
+  .markdown ol {
+    list-style: decimal;
+    padding-left: 1.25em;
+  }
+  .markdown a {
+    color: var(--primary);
+    text-decoration: underline;
+  }
+  .markdown blockquote {
+    border-left: 3px solid var(--border);
+    padding-left: 0.75em;
+    color: var(--muted-foreground);
+  }
+  .markdown code {
+    background: var(--muted);
+    padding: 0 0.25em;
+  }
+  .markdown pre {
+    overflow-x: auto;
+    background: var(--muted);
+    padding: 0.5em;
+  }
+  .markdown table {
+    display: block;
+    overflow-x: auto;
+  }
+  .markdown :is(th, td) {
+    border: 1px solid var(--border);
+    padding: 0.2em 0.5em;
+  }
+
   .animate-flash {
     animation: fade-out-in 2s forwards;
   }
@@ -449,4 +500,29 @@
   .icon-fifth {
     background-image: url("data:image/svg+xml,%3Csvg fill='white' viewBox='0 0 320 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M320 344.6c0 74.66-60.73 135.4-135.4 135.4H104.7c-46.81 0-88.22-29.83-103-74.23c-5.594-16.77 3.469-34.89 20.23-40.48c16.83-5.625 34.91 3.469 40.48 20.23c6.078 18.23 23.08 30.48 42.3 30.48h79.95c39.36 0 71.39-32.03 71.39-71.39s-32.03-71.38-71.39-71.38H32c-9.484 0-18.47-4.203-24.56-11.48C1.359 254.5-1.172 244.9 .5156 235.6l32-177.2C35.27 43.09 48.52 32.01 64 32.01l192 .0049c17.67 0 32 14.33 32 32s-14.33 32-32 32H90.73L70.3 209.2h114.3C259.3 209.2 320 269.1 320 344.6z'/%3E%3C/svg%3E");
   }
+}
+
+/* Окно маркера: Popup Leaflet в виде наших окон. leaflet.css не в слое, поэтому и это вне @layer. */
+.marker-popup .leaflet-popup-content-wrapper {
+  padding: 0;
+  border-radius: 0;
+  background: color-mix(in oklab, var(--popover) 85%, transparent);
+  color: var(--popover-foreground);
+  backdrop-filter: blur(8px);
+}
+.marker-popup .leaflet-popup-content {
+  margin: 0;
+  max-width: calc(100vw - 1rem);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.marker-popup .leaflet-popup-content p {
+  margin: 0;
+}
+.marker-popup .leaflet-popup-content .markdown > * + * {
+  margin-top: 0.6em;
+}
+.marker-popup .leaflet-popup-tip {
+  background: var(--popover);
 }

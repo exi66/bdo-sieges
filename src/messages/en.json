@@ -17,15 +17,8 @@
   "grid": "Grid",
   "snap_to_grid": "Snap markers to grid",
   "panorams": "Panorams",
-  "controls": "Controls",
   "clear_all": "Clear map",
   "clear_all_confirm": "Clear all markers and drawings from the map?",
-  "import_export": "Import/Export",
-  "import": "Import",
-  "import_placeholder": "Insert code...",
-  "import_alert": "Updated!",
-  "export": "Export",
-  "export_alert": "Copied!",
   "tool_fortress": "Fortress",
   "tool_flag": "Flag",
   "tool_marker": "Marker",
@@ -34,14 +27,9 @@
   "unlock": "Unlock",
   "delete": "Delete",
   "clear": "Clear",
-  "settings": "Settings",
-  "settings_description": "Map layers and controls",
   "import_error": "Invalid code",
   "select_color": "Color {{n}}",
   "select_icon": "Icon: {{name}}",
-  "import_found": "The code has {{markers}} markers and {{drawings}} drawings. What should happen to the map?",
-  "import_append": "Add",
-  "import_replace": "Replace",
   "cancel": "Cancel",
   "draw": {
     "title": "Drawing",
@@ -76,8 +64,11 @@
     "keys": {
       "wheel": "Wheel",
       "middle": "Middle button",
-      "right": "Right click on it"
-    }
+      "right": "Right click on it",
+      "left": "Left click on a marker"
+    },
+    "open_card": "Open the card",
+    "paste_map": "Open a copied map file"
   },
   "zoom_in": "Zoom in",
   "zoom_out": "Zoom out",
@@ -107,27 +98,68 @@
       "1353": "Altas Farmland",
       "1375": "Ancado Coast",
       "1379": "Areha Palm Forest",
-      "2014": "Azure Battlefield",
-      "2029": "Crossroads of Defiance",
-      "2032": "Great Red Spot",
-      "2011": "Great White Spot",
-      "2007": "Escar Mountains",
-      "2009": "Neftak Outpost",
-      "1840": "Neruda Plain",
       "1835": "Atessahra",
+      "1837": "City of the Dead",
       "1838": "Tungrad Ruins",
+      "1840": "Neruda Plain",
       "1847": "Karasi Canyon",
       "1849": "Shakhtar Wilds",
-      "1837": "City of the Dead"
+      "2007": "Escar Mountains",
+      "2009": "Neftak Outpost",
+      "2011": "Great White Spot",
+      "2014": "Azure Battlefield",
+      "2029": "Crossroads of Defiance",
+      "2032": "Great Red Spot"
     },
     "siege": {
+      "20": "Balenos Territory",
       "702": "Calpheon Territory",
-      "13420": "Valencia Territory",
       "1152": "Mediah Territory",
-      "20": "Balenos Territory"
+      "13420": "Valencia Territory"
     },
     "panorama": {
       "1": "Velia"
     }
+  },
+  "storage_failed": "The browser refuses to save the map: changes will be lost when the tab closes.",
+  "import_found": "Found: {{markers}} markers, {{drawings}} drawings. Where should they go?",
+  "card": {
+    "open": "Card",
+    "title": "Title",
+    "body": "Description (markdown works)…",
+    "edit": "Edit",
+    "view": "View",
+    "empty": "No description yet",
+    "add_image": "Add a screenshot",
+    "image_hint": "Ctrl+V, drag it here or pick a file",
+    "remove_image": "Remove the screenshot",
+    "image_error": "Could not add the image",
+    "screenshot": "Screenshot {{n}}",
+    "missing_image": "Image not found",
+    "close": "Close"
+  },
+  "maps": {
+    "title": "My maps",
+    "name": "Map name",
+    "untitled": "Untitled",
+    "create": "New map",
+    "delete": "Delete map “{{name}}”",
+    "delete_confirm": "Delete map “{{name}}”? This cannot be undone.",
+    "save_file": "Save to file",
+    "open_file": "Open file",
+    "file_error": "Could not read the file",
+    "old_code": "Code from the old version",
+    "old_code_placeholder": "Paste the code…",
+    "as_new": "As a new map",
+    "append": "Into this one",
+    "imported": "Done!",
+    "drop_here": "Drop to open the map",
+    "replace_title": "Replace the current map?",
+    "replace": "Replace"
+  },
+  "loading": {
+    "maps": "Loading the map…",
+    "file": "Reading the file…",
+    "save": "Saving…"
   }
 }

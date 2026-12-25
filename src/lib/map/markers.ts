@@ -23,6 +23,12 @@ export const MARKER_ICONS = [
 
 export const MARKER_COLORS = Array.from({ length: COLOR_COUNT }, (_, i) => i + 1);
 
+export const MAX_TITLE_LENGTH = 200;
+export const MAX_BODY_LENGTH = 20000;
+export const MAX_IMAGES = 5;
+
+export const hasCard = (m: Pick<UserMarker, 'title' | 'body' | 'images'>) => !!(m.title || m.body || m.images?.length);
+
 export const DEFAULT_ICON = MARKER_ICONS[0];
 export const DEFAULT_COLOR = 1;
 
@@ -54,6 +60,9 @@ const markerSchema: z.ZodType<UserMarker> = z.object({
     .unknown()
     .optional()
     .transform((v) => v === true),
+  title: z.string().max(MAX_TITLE_LENGTH).optional(),
+  body: z.string().max(MAX_BODY_LENGTH).optional(),
+  images: z.array(z.string()).max(MAX_IMAGES).optional(),
 });
 
 /** Массив маркеров целиком: любая ошибка отклоняет весь список (импорт). */

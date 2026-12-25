@@ -24,6 +24,8 @@ import { useLayerVisibility } from '@/hooks/use-layer-visibility';
 import { useStored } from '@/hooks/use-stored';
 import { NodeMarkersLayer, RegionHighlightLayer } from '@/components/map/node-layers';
 import { UserMarkersLayer } from '@/components/map/user-markers-layer';
+import { MarkerPopup } from '@/components/map/marker-popup';
+import { MarkerEditor } from '@/components/map/marker-editor';
 import { BuildGridLayer } from '@/components/map/build-grid-layer';
 import { DrawingLayer } from '@/components/map/drawing-layer';
 import { DrawInput } from '@/components/map/draw-input';
@@ -32,10 +34,15 @@ import { DRAW_TOOLS, type DrawTool } from '@/components/map/draw-tools';
 import { TextEditor, type TextDraft } from '@/components/map/text-editor';
 import { DEFAULT_DRAW_COLOR, DEFAULT_SIZE, STROKE_WIDTHS } from '@/lib/map/drawings';
 import { DEFAULT_COLOR, DEFAULT_ICON } from '@/lib/map/markers';
-import { SettingsPanel } from '@/components/map/settings-panel';
+import { LayersMenu } from '@/components/map/layers-menu';
 import { ZoomButtons } from '@/components/map/zoom-buttons';
-import { ImportExportDialog } from '@/components/map/import-export-dialog';
+import { MapsDialog } from '@/components/map/maps-dialog';
+import { MapDrop } from '@/components/map/map-drop';
+import { Loader } from '@/components/loader';
 import { PanoramaDialog } from '@/components/map/panorama-dialog';
+
+// Карточка тянет за собой разбор markdown: грузится, когда её впервые открывают.
+const MarkerCard = lazy(() => import('@/components/map/marker-card').then((m) => ({ default: m.MarkerCard })));
 
 const selectedNodeSchema = z.number().nullable();
 
@@ -73,7 +80,14 @@ function SiegeMap({ onHelp }: { onHelp: () => void }) {
   const place = (position: { lat: number; lng: number }) => (snap ? snapToBuildGrid(position) : position);
 
   const [panoramaId, setPanoramaId] = useState<number | null>(null);
-  const [isImportExportOpen, setIsImportExportOpen] = useState(false);
+  const [isMapsOpen, setIsMapsOpen] = useState(false);
+  /** Открытое окно маркера: карточка (щелчок) или вид (правый щелчок). */
+  const [popup, setPopup] = useState<{ id: number; kind: 'card' | 'editor' } | null>(null);
+  const popupMarker = markers.find((m) => m.id === popup?.id);
+  const closePopup = () => setPopup(null);
+  /** Повторный щелчок тем же способом закрывает окно. */
+  const togglePopup = (id: number, kind: 'card' | 'editor') =>
+    setPopup((open) => (open?.id === id && open.kind === kind ? null : { id, kind }));
   // Подписи зависят от языка: при его смене `t` меняется, и иконки собираются заново.
   const nodeIcon = useCallback((node: { id: number }) => createNodeIcon(nodeName(t, 'node', node.id)), [t]);
   const castleIcon = useCallback((node: { id: number }) => createCastleIcon(nodeName(t, 'siege', node.id)), [t]);
@@ -163,12 +177,42 @@ function SiegeMap({ onHelp }: { onHelp: () => void }) {
           )}
           <UserMarkersLayer
             markers={markers}
-            onUpdateMarker={(id, updates) =>
-              updateMarker(id, updates.position ? { ...updates, position: place(updates.position) } : updates)
-            }
-            onDeleteMarker={(id) => board.remove({ markers: [id] })}
+            openedId={popup?.id ?? null}
+            onOpenCard={(id) => togglePopup(id, 'card')}
+            onOpenEditor={(id) => togglePopup(id, 'editor')}
+            onMove={(id, position) => updateMarker(id, { position: place(position) })}
           />
           {layers.buildGrid && <BuildGridLayer area={selectedArea} />}
+          {popup && popupMarker && !activeTool && (
+            <MarkerPopup
+              // Свой на каждое окно: Leaflet заново ставит его и подвигает карту.
+              key={`${board.mapId}-${popup.id}-${popup.kind}`}
+              marker={popupMarker}
+              label={popupMarker.title || popupMarker.tooltip || t('card.open')}
+              onClose={closePopup}
+            >
+              {popup.kind === 'editor' ? (
+                <MarkerEditor
+                  marker={popupMarker}
+                  onUpdate={(updates) => updateMarker(popupMarker.id, updates)}
+                  onDelete={() => {
+                    board.remove({ markers: [popupMarker.id] });
+                    closePopup();
+                  }}
+                  onOpenCard={() => setPopup({ id: popupMarker.id, kind: 'card' })}
+                />
+              ) : (
+                <Suspense>
+                  <MarkerCard
+                    marker={popupMarker}
+                    onUpdate={(updates) => updateMarker(popupMarker.id, updates)}
+                    onAddImages={(ids) => board.addImages(popupMarker.id, ids)}
+                    onClose={closePopup}
+                  />
+                </Suspense>
+              )}
+            </MarkerPopup>
+          )}
           <TileLayer noWrap bounds={TILE_BOUNDS} url={TILE_URL} maxNativeZoom={TILE_NATIVE_ZOOM} />
         </MapContainer>
       </div>
@@ -190,7 +234,10 @@ function SiegeMap({ onHelp }: { onHelp: () => void }) {
           onRedo={redo}
           onClear={clearMap}
           onHelp={onHelp}
-        />
+          onOpenMaps={() => setIsMapsOpen(true)}
+        >
+          <LayersMenu visibility={layers} onLayerToggle={setLayerVisible} snap={snap} onSnapToggle={setSnap} />
+        </DrawToolbar>
       </div>
       {textDraft && (
         <TextEditor
@@ -207,22 +254,22 @@ function SiegeMap({ onHelp }: { onHelp: () => void }) {
 
       {map && <ZoomButtons map={map} />}
 
-      <SettingsPanel
-        visibility={layers}
-        onLayerToggle={setLayerVisible}
-        snap={snap}
-        onSnapToggle={setSnap}
-        onClear={clearMap}
-        onOpenImportExport={() => setIsImportExportOpen(true)}
+      {!board.mapId && <Loader label={t('loading.maps')} />}
+      <MapDrop
+        board={board}
+        onFile={() => {
+          closePopup();
+          setTextDraft(null);
+          setIsMapsOpen(false);
+        }}
       />
       <PanoramaDialog panorama={panoramas.find((p) => p.id === panoramaId)} onClose={() => setPanoramaId(null)} />
-      <ImportExportDialog
-        open={isImportExportOpen}
-        onOpenChange={setIsImportExportOpen}
-        board={board}
-        onReplace={board.replace}
-        onAppend={board.append}
-      />
+      <MapsDialog open={isMapsOpen} onOpenChange={setIsMapsOpen} board={board} />
+      {board.storageFailed && (
+        <p className="absolute top-2 left-1/2 z-30 -translate-x-1/2 border bg-popover px-3 py-1 text-xs text-destructive shadow">
+          {t('storage_failed')}
+        </p>
+      )}
     </>
   );
 }

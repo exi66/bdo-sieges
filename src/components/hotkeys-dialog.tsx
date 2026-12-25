@@ -15,6 +15,7 @@ function HotkeysDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o
       [
         [t('draw.undo'), ['Ctrl', 'Z']],
         [t('draw.redo'), ['Ctrl', 'Y']],
+        [t('hotkeys.paste_map'), ['Ctrl', 'V']],
         [t('hotkeys.size'), ['[', ']']],
         [t('draw.pan'), ['Esc']],
         [t('hotkeys.theme'), ['D']],
@@ -26,6 +27,7 @@ function HotkeysDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o
       [
         [t('hotkeys.zoom'), [t('hotkeys.keys.wheel')]],
         [t('hotkeys.middle_pan'), [t('hotkeys.keys.middle')]],
+        [t('hotkeys.open_card'), [t('hotkeys.keys.left')]],
         [t('hotkeys.edit_marker'), [t('hotkeys.keys.right')]],
       ],
     ],

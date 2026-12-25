@@ -32,6 +32,10 @@ export interface UserMarker {
   icon: string | null;
   tooltip: string;
   draggable?: boolean;
+  /** Карточка маркера: заголовок, текст в markdown и id скриншотов (сами картинки — в IndexedDB). */
+  title?: string;
+  body?: string;
+  images?: string[];
 }
 
 export type DrawingType = 'pen' | 'highlight' | 'line' | 'arrow' | 'rect' | 'circle' | 'text';
