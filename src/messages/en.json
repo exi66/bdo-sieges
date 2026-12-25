@@ -16,7 +16,6 @@
   "territories_regions": "Territories Regions",
   "grid": "Grid",
   "snap_to_grid": "Snap markers to grid",
-  "panorams": "Panorams",
   "clear_all": "Clear map",
   "clear_all_confirm": "Clear all markers and drawings from the map?",
   "tool_fortress": "Fortress",
@@ -116,13 +115,9 @@
       "702": "Calpheon Territory",
       "1152": "Mediah Territory",
       "13420": "Valencia Territory"
-    },
-    "panorama": {
-      "1": "Velia"
     }
   },
   "storage_failed": "The browser refuses to save the map: changes will be lost when the tab closes.",
-  "import_found": "Found: {{markers}} markers, {{drawings}} drawings. Where should they go?",
   "card": {
     "open": "Card",
     "title": "Title",
@@ -149,21 +144,21 @@
     "old_code": "Code from the old version",
     "old_code_placeholder": "Paste the code…",
     "as_new": "As a new map",
-    "append": "Into this one",
-    "imported": "Done!",
+    "append": "Merge",
     "drop_here": "Drop to open the map",
-    "replace_title": "Confirmation",
     "replace": "Replace",
     "replace_text": "Do you really want to replace the map?",
     "dropzone": "Drop a map file or click",
-    "or": "or"
+    "or": "or",
+    "save_error": "Could not save the file"
   },
   "loading": {
     "maps": "Loading the map…",
     "file": "Reading the file…",
     "save": "Saving…",
-    "panorama": "Loading the panorama…"
+    "other_tab": "The map is open in another tab. Close it to continue."
   },
   "close": "Close",
-  "marker": "Marker"
+  "marker": "Marker",
+  "confirm": "Confirmation"
 }

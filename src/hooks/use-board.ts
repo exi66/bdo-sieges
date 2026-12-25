@@ -3,6 +3,7 @@ import type { Board, Drawing, UserMarker } from '@/types/map';
 import { EMPTY_BOARD, isEmptyBoard, mergeBoards } from '@/map/board';
 import { commit, createHistory, redo, undo, type History } from '@/map/history';
 import { MAX_IMAGES, createId } from '@/map/markers';
+import { lockTab } from '@/app/tab-lock';
 import { loadMaps, newMap, rememberCurrentMap, removeMap, saveMap, type SavedMap } from '@/app/map-store';
 
 export type NewMarker = Omit<UserMarker, 'id'>;
@@ -28,6 +29,8 @@ export function useBoard() {
   /** `null`, пока карты читаются: правки до этого не принимаются. */
   const [current, setCurrent] = useState<Current | null>(null);
   const [storageFailed, setStorageFailed] = useState(false);
+  /** Карты открыты в другой вкладке: ждём, пока её закроют. */
+  const [otherTab, setOtherTab] = useState(false);
   const board = current?.history.present ?? EMPTY_BOARD;
   /** Что уже лежит в хранилище: открытую, но не тронутую карту не переписываем. */
   const saved = useRef<{ board: Board; title: string } | null>(null);
@@ -40,19 +43,24 @@ export function useBoard() {
   }, []);
 
   useEffect(() => {
-    loadMaps().then(
-      (loaded) => {
-        setMaps(loaded.maps);
-        show(loaded.current);
-      },
-      () => {
-        // Хранилище недоступно: работаем в памяти.
-        setStorageFailed(true);
-        const map = newMap();
-        setMaps([map]);
-        show(map);
-      },
-    );
+    const lock = lockTab();
+    void lock.busy.then(setOtherTab);
+    void lock.granted.then(() => {
+      setOtherTab(false);
+      return loadMaps().then(
+        (loaded) => {
+          setMaps(loaded.maps);
+          show(loaded.current);
+        },
+        () => {
+          // Хранилище недоступно: работаем в памяти.
+          setStorageFailed(true);
+          const map = newMap();
+          setMaps([map]);
+          show(map);
+        },
+      );
+    });
   }, [show]);
 
   useEffect(() => {
@@ -151,6 +159,7 @@ export function useBoard() {
     openMap,
     deleteMap,
     storageFailed,
+    otherTab,
     canUndo: !!current && current.history.past.length > 0,
     canRedo: !!current && current.history.future.length > 0,
   };

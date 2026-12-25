@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Camera, Castle, ChevronUp, Grid3x3, Hexagon, Layers, Magnet, SquareDashed, TowerControl } from 'lucide-react';
+import { Castle, ChevronUp, Grid3x3, Hexagon, Layers, Magnet, SquareDashed, TowerControl } from 'lucide-react';
 import { MAP_LAYERS, type LayerVisibility, type MapLayerId } from '@/hooks/use-layer-visibility';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -8,7 +8,6 @@ import { Switch } from '@/components/ui/switch';
 import { Tip } from '@/components/tip';
 
 const LAYER_ICONS: Record<MapLayerId, ReactNode> = {
-  panoramas: <Camera />,
   nodes: <TowerControl />,
   nodeRegions: <Hexagon />,
   siegeNodes: <Castle />,

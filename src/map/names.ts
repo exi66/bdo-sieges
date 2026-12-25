@@ -1,7 +1,7 @@
 import type { ParseKeys, TFunction } from 'i18next';
 
 /** Что называется: ноды, территории осады и панорамы (ключи `names.<kind>.<id>` в src/messages). */
-export type NameKind = 'node' | 'siege' | 'panorama';
+export type NameKind = 'node' | 'siege';
 
 /**
  * Название ноды, территории или панорамы на текущем языке. Названия нод и панорам взяты из локализации игры

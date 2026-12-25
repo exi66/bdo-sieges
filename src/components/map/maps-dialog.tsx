@@ -1,12 +1,12 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FileUp, Trash2 } from 'lucide-react';
-import type { Board } from '@/types/map';
 import type { useBoard } from '@/hooks/use-board';
+import type { useMapImport } from '@/hooks/use-map-import';
 import { loadImage } from '@/app/image-store';
 import { MAP_FILE_EXTENSION, MAX_MAP_TITLE_LENGTH, packMap } from '@/map/map-file';
-import { openMapFile } from '@/app/open-map-file';
 import { decodeShareCode } from '@/map/share-code';
+import { ConfirmDialog } from '@/components/confirm-dialog';
 import { Loader } from '@/components/loader';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
@@ -20,12 +20,7 @@ interface MapsDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   board: ReturnType<typeof useBoard>;
-}
-
-/** Прочитанное из файла или старого кода ждёт выбора: новой картой или в текущую. */
-interface Pending {
-  title: string;
-  board: Board;
+  importer: ReturnType<typeof useMapImport>;
 }
 
 /** Черта с «или» между способами открыть карту. */
@@ -39,71 +34,60 @@ function Or({ label }: { label: string }) {
   );
 }
 
-function MapsDialog({ open, onOpenChange, board }: MapsDialogProps) {
+function MapsDialog({ open, onOpenChange, board, importer }: MapsDialogProps) {
   const { t } = useTranslation();
   const [code, setCode] = useState('');
-  const [pending, setPending] = useState<Pending | null>(null);
-  const [error, setError] = useState<'maps.file_error' | 'import_error' | null>(null);
-  const [done, setDone] = useState(0);
+  const [error, setError] = useState<'maps.save_error' | 'import_error' | null>(null);
   /** Файл несут над зоной окна. */
   const [over, setOver] = useState(false);
-  const [busy, setBusy] = useState<'loading.file' | 'loading.save' | null>(null);
+  const [saving, setSaving] = useState(false);
+  /** Карта, про удаление которой спрашиваем; имя остаётся, пока окно закрывается. */
+  const [deleting, setDeleting] = useState({ open: false, id: '', name: '' });
   const fileInput = useRef<HTMLInputElement>(null);
-  const latestImport = useRef('');
+  const latestCode = useRef('');
 
   const name = (title: string) => title || t('maps.untitled');
 
   const reset = () => {
-    latestImport.current = '';
+    latestCode.current = '';
     setCode('');
-    setPending(null);
     setError(null);
   };
 
   const saveFile = async () => {
-    setBusy('loading.save');
-    const bytes = await packMap(board, board.title, loadImage);
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(new Blob([bytes], { type: 'application/zip' }));
-    link.download = (board.title.replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'map') + MAP_FILE_EXTENSION;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-    setBusy(null);
-  };
-
-  const openFile = async (file: File) => {
-    reset();
-    setBusy('loading.file');
-    const opened = await openMapFile(file);
-    setBusy(null);
-    if (opened) setPending(opened);
-    else setError('maps.file_error');
+    setError(null);
+    setSaving(true);
+    try {
+      const bytes = await packMap(board, board.title, loadImage);
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob([bytes], { type: 'application/zip' }));
+      link.download = (board.title.replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'map') + MAP_FILE_EXTENSION;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    } catch {
+      setError('maps.save_error');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const readCode = async (value: string) => {
     reset();
-    latestImport.current = value;
+    latestCode.current = value;
     setCode(value);
     if (!value.trim()) return;
     const decoded = await decodeShareCode(value);
     // Пока шло декодирование, поле могли изменить — результат устарел.
-    if (latestImport.current !== value) return;
-    if (decoded) setPending({ title: '', board: decoded });
-    else setError('import_error');
-  };
-
-  const apply = (use: (imported: Pending) => void) => {
-    if (!pending) return;
-    use(pending);
+    if (latestCode.current !== value) return;
+    if (!decoded) return setError('import_error');
     reset();
-    setDone((n) => n + 1);
+    importer.receive({ board: decoded });
   };
 
   return (
     <Dialog
       open={open}
       onOpenChange={(next) => {
-        // Невыбранное при закрытии отбрасывается.
         if (!next) reset();
         onOpenChange(next);
       }}
@@ -129,7 +113,7 @@ function MapsDialog({ open, onOpenChange, board }: MapsDialogProps) {
                   variant="ghost"
                   size="icon-sm"
                   aria-label={t('maps.delete', { name: label })}
-                  onClick={() => confirm(t('maps.delete_confirm', { name: label })) && board.deleteMap(map.id)}
+                  onClick={() => setDeleting({ open: true, id: map.id, name: label })}
                 >
                   <Trash2 />
                 </Button>
@@ -163,20 +147,10 @@ function MapsDialog({ open, onOpenChange, board }: MapsDialogProps) {
         <button
           type="button"
           onClick={() => fileInput.current?.click()}
-          onDragOver={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            setOver(true);
-          }}
+          // Сам файл берёт MapDrop, как и брошенный на карту; здесь только подсветка.
+          onDragOver={() => setOver(true)}
           onDragLeave={() => setOver(false)}
-          onDrop={(e) => {
-            // Иначе файл заберёт и карта под окном.
-            e.preventDefault();
-            e.stopPropagation();
-            setOver(false);
-            const file = e.dataTransfer.files[0];
-            if (file) void openFile(file);
-          }}
+          onDrop={() => setOver(false)}
           className={cn(
             'flex w-full cursor-pointer flex-col items-center gap-2 border-2 border-dashed px-4 py-6 text-center transition-colors',
             over ? 'border-primary bg-primary/10' : 'hover:border-foreground/30 hover:bg-muted/50',
@@ -193,7 +167,7 @@ function MapsDialog({ open, onOpenChange, board }: MapsDialogProps) {
           hidden
           onChange={(e) => {
             const file = e.target.files?.[0];
-            if (file) void openFile(file);
+            if (file) void importer.openFile(file);
             e.target.value = '';
           }}
         />
@@ -215,30 +189,17 @@ function MapsDialog({ open, onOpenChange, board }: MapsDialogProps) {
         </div>
 
         {error && <p className="text-xs text-destructive">{t(error)}</p>}
-        {pending && (
-          <div className="space-y-2">
-            <p className="text-xs">
-              {t('import_found', { markers: pending.board.markers.length, drawings: pending.board.drawings.length })}
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <Button size="sm" onClick={() => apply((p) => board.createMap(p.title, p.board))}>
-                {t('maps.as_new')}
-              </Button>
-              <Button size="sm" variant="outline" onClick={() => apply((p) => board.append(p.board))}>
-                {t('maps.append')}
-              </Button>
-              <Button size="sm" variant="ghost" onClick={reset}>
-                {t('cancel')}
-              </Button>
-            </div>
-          </div>
-        )}
-        {done > 0 && !pending && (
-          <span key={done} className="animate-flash text-xs text-muted-foreground">
-            {t('maps.imported')}
-          </span>
-        )}
-        {busy && <Loader label={t(busy)} />}
+        {saving && <Loader label={t('loading.save')} />}
+        <ConfirmDialog
+          open={deleting.open}
+          text={t('maps.delete_confirm', { name: deleting.name })}
+          confirmLabel={t('delete')}
+          onConfirm={() => {
+            board.deleteMap(deleting.id);
+            setDeleting((d) => ({ ...d, open: false }));
+          }}
+          onCancel={() => setDeleting((d) => ({ ...d, open: false }))}
+        />
       </DialogFrame>
     </Dialog>
   );

@@ -4,7 +4,6 @@ import { storageKey } from '@/lib/storage';
 const LEGACY_KEYS = [
   'markers',
   'selected-node',
-  'show-panorams',
   'show-nodes',
   'show-nodes-regions',
   'show-siege',

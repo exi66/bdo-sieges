@@ -1,4 +1,5 @@
 import { ArrowUpRight, Circle, Eraser, Hand, Highlighter, MapPin, Pencil, Slash, Square, Type } from 'lucide-react';
+import type { DrawTool } from '@/types/tools';
 
 /** `hotkey` — буква на латинской раскладке; сравнивается по `event.code`, поэтому работает и на русской. */
 export const DRAW_TOOLS = [
@@ -12,6 +13,4 @@ export const DRAW_TOOLS = [
   { id: 'text', icon: Type, labelKey: 'draw.text', hotkey: 'T' },
   { id: 'marker', icon: MapPin, labelKey: 'draw.marker', hotkey: 'M' },
   { id: 'erase', icon: Eraser, labelKey: 'draw.erase', hotkey: 'E' },
-] as const;
-
-export type DrawTool = (typeof DRAW_TOOLS)[number]['id'];
+] as const satisfies readonly { id: DrawTool; icon: unknown; labelKey: string; hotkey: string }[];

@@ -3,13 +3,12 @@ import type { MarkerType, UserMarker } from '@/types/map';
 import { DEFAULT_ICON, escapeHtml, isMarkerIcon } from '@/map/markers';
 import castleMarker from '@/assets/icons/castle-marker.svg';
 import nodeMarker from '@/assets/icons/node-marker.svg';
-import cameraMarker from '@/assets/icons/camera-marker.svg';
 
 // Классы пишутся целиком, чтобы Tailwind нашёл их при сканировании исходников.
 const LABEL_CLASS =
   'absolute -bottom-2.5 left-1/2 transform -translate-x-1/2 translate-y-1/2 text-white text-shadow-md/80 text-xs whitespace-nowrap';
 
-/* ---------- Иконки узлов и панорам ---------- */
+/* ---------- Иконки узлов ---------- */
 
 const NODE_ICON_WIDTH = 28;
 const NODE_ICON_HEIGHT = 32;
@@ -31,8 +30,6 @@ function createImageIcon(src: string, label: string) {
 export const createNodeIcon = (label: string) => createImageIcon(nodeMarker, label);
 
 export const createCastleIcon = (label: string) => createImageIcon(castleMarker, label);
-
-export const createCameraIcon = (label: string) => createImageIcon(cameraMarker, label);
 
 /* ---------- Пользовательские маркеры ---------- */
 
@@ -129,7 +126,7 @@ function buildMarkerIcon(marker: UserMarker, isActive: boolean) {
       <div class="relative w-full h-full ${colorClass}">
         ${isActive ? selectionOutline(marker.type, markerShape) : ''}
         <svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg" class="stroke-background/80 stroke-1">${shape}</svg>
-        <i class="absolute h-3.5 aspect-square bg-center bg-no-repeat ${iconClass} ${icon}"></i>
+        <i class="marker-glyph absolute h-3.5 aspect-square ${iconClass} ${icon}"></i>
       </div>
       <div class="${labelClass}">${escapeHtml(marker.tooltip)}</div>
     </div>`,

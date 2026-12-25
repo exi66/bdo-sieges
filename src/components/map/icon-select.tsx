@@ -24,11 +24,10 @@ function IconSelect({ icon, setIcon, className }: IconSelectProps) {
             setIcon(name);
           }}
           data-state={icon === name ? 'checked' : 'unchecked'}
-          className={cn(
-            'group relative flex aspect-square w-full cursor-pointer items-center justify-center bg-neutral-500 bg-size-[1.25rem_1.25rem] bg-center bg-no-repeat transition-all hover:opacity-80 data-[state=checked]:scale-110 data-[state=checked]:ring-1 data-[state=checked]:ring-ring data-[state=checked]:ring-offset-1 dark:bg-transparent',
-            name,
-          )}
-        />
+          className="flex aspect-square w-full cursor-pointer items-center justify-center bg-neutral-500 transition-all hover:opacity-80 data-[state=checked]:scale-110 data-[state=checked]:ring-1 data-[state=checked]:ring-ring data-[state=checked]:ring-offset-1 dark:bg-transparent"
+        >
+          <span className={cn('marker-glyph size-5', name)} />
+        </button>
       ))}
     </div>
   );

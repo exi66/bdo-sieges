@@ -1,10 +1,9 @@
 import { useState } from 'react';
+import type { DrawTool, Stamp, TextDraft } from '@/types/tools';
 import { DEFAULT_DRAW_COLOR, DEFAULT_SIZE, STROKE_WIDTHS } from '@/map/drawings';
 import { DEFAULT_COLOR, DEFAULT_ICON } from '@/map/markers';
 import { useHotkeys } from '@/hooks/use-hotkeys';
-import { DRAW_TOOLS, type DrawTool } from '@/components/map/draw-tools';
-import type { Stamp } from '@/components/map/draw-toolbar';
-import type { TextDraft } from '@/components/map/text-editor';
+import { DRAW_TOOLS } from '@/components/map/draw-tools';
 
 /** Выбранный инструмент с его настройками и клавиши карты: инструменты, толщина, отмена и повтор. */
 export function useDrawTools({ undo, redo }: { undo: () => void; redo: () => void }) {

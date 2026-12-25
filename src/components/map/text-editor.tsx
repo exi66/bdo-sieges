@@ -1,13 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { MapPoint } from '@/types/map';
-import { MAX_TEXT_LENGTH, TEXT_SIZES, type Pixel } from '@/map/drawings';
+import type { TextDraft } from '@/types/tools';
+import { MAX_TEXT_LENGTH, TEXT_SIZES } from '@/map/drawings';
 import { cn } from '@/lib/utils';
-
-export interface TextDraft {
-  at: MapPoint;
-  screen: Pixel;
-}
 
 interface TextEditorProps {
   draft: TextDraft;

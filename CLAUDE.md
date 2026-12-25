@@ -90,7 +90,7 @@ https://exi66.github.io/bdo-sieges/. User docs: `README.md`.
     file, migration of old storage.
   - `src/components/` — our React components (`map/`: the map, its layers, toolbar, dialogs); `ui/` is shadcn.
   - `src/hooks/` — every hook of the app. `src/lib/` — only the starter files (`utils`, `i18n`, `storage`, `app`).
-  - `src/data/` (nodes, territories, panoramas in game coordinates), `public/360/` (panorama images).
+  - `src/data/` (nodes and territories in game coordinates).
 - Header: the title only, no brand logo (on purpose).
 - Coordinates: game coordinates (`fmt: "kr"`) are the client's world coordinates in cm (x east, y north), no fudge offsets: `gameToPixel`
   (`src/map/coordinates.ts`) puts world (0, 0) at the tile grid's origin. Tiles are built from the game client in
@@ -119,7 +119,11 @@ https://exi66.github.io/bdo-sieges/. User docs: `README.md`.
 - Everything that floats over the map uses `Frame` / `FrameBar` (`components/frame.tsx`): the toolbar, plates and the
   title bar of the marker windows. Dialogs use `DialogFrame`, not a bare `DialogContent` (the screenshot viewer is the
   exception: its close button sits above the picture). Do not hand-write a `border bg-popover shadow` box.
-- One busy indicator: `Loader` (`components/loader.tsx`).
+- One busy indicator: `Loader` (`components/loader.tsx`). One "are you sure" window: `ConfirmDialog`, not `confirm()`.
+- A map from a file, drop, paste or old share code goes through `useMapImport` only: an empty current map is replaced
+  at once, otherwise the user picks new map / merge / replace.
+- One tab edits the maps (`app/tab-lock.ts`, Web Locks): every tab writes whole maps and deletes unused screenshots,
+  so a second tab waits and reads them again after the first is closed.
 - Hints are `<Tip>` (`components/tip.tsx`, shadcn Tooltip), not the `title` attribute.
 - Inputs inside a menu stop `keydown` (except Escape), otherwise the menu takes the letters for its typeahead.
 - Colours of Leaflet vector layers are CSS classes (`.map-region-*`, `.map-shape`) to follow the theme;
@@ -129,8 +133,8 @@ https://exi66.github.io/bdo-sieges/. User docs: `README.md`.
   hit-tests in screen pixels (`hitDrawing`). Colours are the game's 40 marker colours (`.color-N` in `index.css`).
 - Geoman is a dev-only tool (not in the build): a shape drawn with it prints its game coordinates to the console, for
   new regions in `src/data/`.
-- i18n: ru and en. Names of nodes, siege territories and panoramas are `names.<node|siege|panorama>.<id>` in `src/messages/*.json`
-  (`nodeName()` in `src/map/names.ts`); `src/data` holds no names. Node and panorama names are the game's own, from its
+- i18n: ru and en. Names of nodes and siege territories are `names.<node|siege>.<id>` in `src/messages/*.json`
+  (`nodeName()` in `src/map/names.ts`); `src/data` holds no names. Node names are the game's own, from its
   `languagedata_<lang>.loc` (LOC type 29, key = node id; ru from the RU client, en from the EU client), so a new node needs a
   name in both languages — `test/names.test.ts` checks it. Siege territory names are ours.
 - No HTTP of its own yet, so the starter's `src/lib/api.ts` and ky are not here. The backend being prepared is

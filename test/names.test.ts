@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { nodes, panoramas, siegeNodes } from '@/data';
+import { nodes, siegeNodes } from '@/data';
 import en from '@/messages/en.json';
 import ru from '@/messages/ru.json';
 
-type Names = Record<'node' | 'siege' | 'panorama', Record<string, string>>;
+type Names = Record<'node' | 'siege', Record<string, string>>;
 const languages = { ru: ru.names as Names, en: en.names as Names };
-const data = { node: nodes, siege: siegeNodes, panorama: panoramas } as const;
+const data = { node: nodes, siege: siegeNodes } as const;
 
 describe('names', () => {
   for (const [lang, names] of Object.entries(languages)) {

@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Keyboard, Redo2, Trash2, Undo2 } from 'lucide-react';
 import type { ReactNode } from 'react';
-import type { MarkerType } from '@/types/map';
+import type { DrawTool, Stamp } from '@/types/tools';
 import { STROKE_WIDTHS, TEXT_SIZES } from '@/map/drawings';
 import { isMarkerType, MARKER_TYPES } from '@/map/markers';
 import { Button } from '@/components/ui/button';
@@ -11,14 +11,7 @@ import { Tip } from '@/components/tip';
 import { Frame } from '@/components/frame';
 import { ColorSelect } from '@/components/map/color-select';
 import { IconSelect } from '@/components/map/icon-select';
-import { DRAW_TOOLS, type DrawTool } from '@/components/map/draw-tools';
-
-export interface Stamp {
-  type: MarkerType;
-  color: number;
-  icon: string;
-  tooltip: string;
-}
+import { DRAW_TOOLS } from '@/components/map/draw-tools';
 
 interface DrawToolbarProps {
   /** Кнопки карты рядом с инструментами: слои и т. п. */

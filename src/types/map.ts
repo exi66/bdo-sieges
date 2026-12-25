@@ -15,15 +15,9 @@ export interface MapNode {
   polygon: GamePoint[];
 }
 
-export interface PanoramaNode {
-  id: number;
-  location: GameLocation;
-  image: string;
-}
-
 export type MarkerType = 0 | 1 | 2;
 
-/** Пользовательский маркер, сохраняемый в localStorage и в коде экспорта. */
+/** Маркер пользователя: хранится в IndexedDB вместе с картой, в файл карты переводится map-file.ts. */
 export interface UserMarker {
   id: number;
   type: MarkerType;

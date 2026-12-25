@@ -5,7 +5,7 @@ import type { Board, MapPoint } from '@/types/map';
 import type { NewDrawing } from '@/hooks/use-board';
 import { hitDrawing, roundPoint, type Pixel } from '@/map/drawings';
 import { DrawingLayer } from '@/components/map/drawing-layer';
-import type { DrawTool } from '@/components/map/draw-tools';
+import type { DrawTool } from '@/types/tools';
 
 interface DrawInputProps {
   tool: Exclude<DrawTool, 'pan'>;
