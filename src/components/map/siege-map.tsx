@@ -8,6 +8,7 @@ import { nodes, siegeNodes } from '@/data';
 import {
   DEFAULT_CENTER,
   DEFAULT_ZOOM,
+  GITHUB_TILE_URL,
   MAX_BOUNDS,
   MAX_ZOOM,
   MIN_ZOOM,
@@ -89,6 +90,7 @@ function SiegeMap({ isHelpOpen, onHelpOpenChange, isMapsOpen, onMapsOpenChange }
   });
 
   const [snap, setSnap] = useStored('snap-to-grid', true, { schema: z.boolean() });
+  const [githubTiles, setGithubTiles] = useStored('github-tiles', false, { schema: z.boolean() });
   /** Куда встанет маркер, поставленный или перетащенный в эту точку. */
   const place = (position: { lat: number; lng: number }) => (snap ? snapToBuildGrid(position) : position);
 
@@ -211,7 +213,12 @@ function SiegeMap({ isHelpOpen, onHelpOpenChange, isMapsOpen, onMapsOpenChange }
               onZoom={setZoomed}
             />
           )}
-          <TileLayer noWrap bounds={TILE_BOUNDS} url={TILE_URL} maxNativeZoom={TILE_NATIVE_ZOOM} />
+          <TileLayer
+            noWrap
+            bounds={TILE_BOUNDS}
+            url={githubTiles ? GITHUB_TILE_URL : TILE_URL}
+            maxNativeZoom={TILE_NATIVE_ZOOM}
+          />
         </MapContainer>
       </div>
 
@@ -236,7 +243,14 @@ function SiegeMap({ isHelpOpen, onHelpOpenChange, isMapsOpen, onMapsOpenChange }
         >
           {readOnly && sharedId && <FollowButton following={follow.following} onToggle={follow.toggle} />}
           {!stream && (
-            <LayersMenu visibility={layers} onLayerToggle={setLayerVisible} snap={snap} onSnapToggle={setSnap} />
+            <LayersMenu
+              visibility={layers}
+              onLayerToggle={setLayerVisible}
+              snap={snap}
+              onSnapToggle={setSnap}
+              githubTiles={githubTiles}
+              onGithubTilesToggle={setGithubTiles}
+            />
           )}
         </DrawToolbar>
       </div>

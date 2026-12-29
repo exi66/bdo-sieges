@@ -16,6 +16,7 @@
   "territories_regions": "Territories Regions",
   "grid": "Grid",
   "snap_to_grid": "Snap markers to grid",
+  "github_tiles": "Tiles from GitHub",
   "clear_all": "Clear map",
   "clear_all_confirm": "Clear all markers and drawings from the map?",
   "tool_fortress": "Fortress",

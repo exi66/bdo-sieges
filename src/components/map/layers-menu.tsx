@@ -1,6 +1,16 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Castle, ChevronUp, Grid3x3, Hexagon, Layers, Magnet, SquareDashed, TowerControl } from 'lucide-react';
+import {
+  Castle,
+  ChevronUp,
+  CloudDownload,
+  Grid3x3,
+  Hexagon,
+  Layers,
+  Magnet,
+  SquareDashed,
+  TowerControl,
+} from 'lucide-react';
 import { MAP_LAYERS, type LayerVisibility, type MapLayerId } from '@/hooks/use-layer-visibility';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -42,10 +52,20 @@ interface LayersMenuProps {
   /** Ставить и перетаскивать маркеры по узлам сетки. */
   snap: boolean;
   onSnapToggle: (snap: boolean) => void;
+  /** Брать тайлы карты с GitHub Pages вместо своего сервера. */
+  githubTiles: boolean;
+  onGithubTilesToggle: (githubTiles: boolean) => void;
 }
 
-/** Кнопка панели: какие слои видны и липнут ли маркеры к сетке. */
-function LayersMenu({ visibility, onLayerToggle, snap, onSnapToggle }: LayersMenuProps) {
+/** Кнопка панели: какие слои видны, липнут ли маркеры к сетке и откуда тайлы. */
+function LayersMenu({
+  visibility,
+  onLayerToggle,
+  snap,
+  onSnapToggle,
+  githubTiles,
+  onGithubTilesToggle,
+}: LayersMenuProps) {
   const { t } = useTranslation();
 
   return (
@@ -71,6 +91,12 @@ function LayersMenu({ visibility, onLayerToggle, snap, onSnapToggle }: LayersMen
         ))}
         <div className="my-1.5 h-px bg-border" />
         <MenuSwitch icon={<Magnet />} label={t('snap_to_grid')} checked={snap} onChange={onSnapToggle} />
+        <MenuSwitch
+          icon={<CloudDownload />}
+          label={t('github_tiles')}
+          checked={githubTiles}
+          onChange={onGithubTilesToggle}
+        />
       </PopoverContent>
     </Popover>
   );
