@@ -1,3 +1,6 @@
+> **Проект переехал** в [exi66/bdo-tools](https://github.com/exi66/bdo-tools), сайт: <https://bdo.exi.moe/sieges/map>.
+> Этот репозиторий заархивирован.
+
 # bdo-sieges
 
 <div align="center" width="100%">
